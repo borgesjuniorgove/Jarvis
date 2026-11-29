@@ -1085,6 +1085,10 @@
       if (lang === 'en-GB') {
         // Prioritize classic British male Jarvis-like voices
         return (
+          // Computador (Edge): voz natural britânica masculina, gratuita
+          availableVoices.find(v => /(Ryan|Thomas).*(Online|Natural)/i.test(v.name) && /en.GB/i.test(v.lang)) ||
+          // iPhone: Daniel / Arthur
+          availableVoices.find(v => /^(Daniel|Arthur)/i.test(v.name) && /en.GB/i.test(v.lang)) ||
           availableVoices.find(v => /Google UK English Male/i.test(v.name)) ||
           availableVoices.find(v => /Daniel|Arthur|Oliver|George|Ryan/i.test(v.name) && /en-GB|en_GB/i.test(v.lang)) ||
           availableVoices.find(v => /en-GB|en_GB/i.test(v.lang)) ||
@@ -1148,8 +1152,10 @@
       utterance.lang = langToUse;
 
       if (langToUse === 'en-GB') {
-        utterance.pitch = 0.93; // Slightly deeper, composed British tone
-        utterance.rate = 1.02;
+        // Voz natural do computador: mais grave e pausada
+        const deep = chosenVoice && /Ryan|Thomas/i.test(chosenVoice.name);
+        utterance.pitch = deep ? 0.8 : 0.93;
+        utterance.rate = deep ? 0.95 : 1.02;
       } else {
         utterance.pitch = 0.98;
         utterance.rate = 1.04;
@@ -1276,6 +1282,26 @@
     // =========================================================================
     // 6. MICROPHONE PERMISSIONS, CLEAN TRACK RELEASE & CONVERSATION MODE
     // =========================================================================
+    // iPhone (Safari): devolve o áudio ao modo normal para sair do "modo chamada"
+    function setAudioSession(type) {
+      try {
+        if (navigator.audioSession) navigator.audioSession.type = type;
+      } catch (e) {}
+    }
+
+    function releaseAudio() {
+      if (conversationMode) setConversationMode(false);
+      if (recognition) stopListening(true);
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      isSpeaking = false;
+      setAudioSession('playback');
+    }
+
+    window.addEventListener('pagehide', releaseAudio);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) releaseAudio();
+    });
+
     function stopAllMicTracks() {
       if (micStream) {
         try {
@@ -1437,6 +1463,8 @@
         recognition = null;
       }
 
+      setAudioSession('play-and-record');
+
       const rec = new SpeechRecognition();
       recognition = rec;
       rec.lang = currentLang;
@@ -1511,6 +1539,7 @@
 
       rec.onend = () => {
         stopAllMicTracks();
+        if (!recognition || recognition === rec) setAudioSession('playback');
         const wasListening = isListening;
         isListening = false;
         document.getElementById('micBtn').classList.remove('mic-pulse', 'bg-sky-500/40', 'border-sky-300');
@@ -1557,6 +1586,7 @@
         } catch (e) {}
         recognition = null;
       }
+      setAudioSession('playback');
       if (orbMode === 'listening') {
         setOrbState('idle', currentLang === 'en-GB' ? 'STANDBY • READY' : 'EM ESPERA • PRONTO');
       }
@@ -1607,8 +1637,8 @@
 
       if (httpStatus === 404 || statusText === 'NOT_FOUND' || /not found|is not supported for generateContent/i.test(rawMessage)) {
         return isEn
-          ? 'Unknown or unavailable model (HTTP 404): Model "gemini-3.8-flash" was not found or is not enabled for your API key.'
-          : 'Modelo desconhecido ou indisponível (HTTP 404): O modelo "gemini-3.8-flash" não foi encontrado ou não está disponível para esta chave API.';
+          ? 'Unknown or unavailable model (HTTP 404): Model "gemini-3.5-flash-lite" was not found or is not enabled for your API key.'
+          : 'Modelo desconhecido ou indisponível (HTTP 404): O modelo "gemini-3.5-flash-lite" não foi encontrado ou não está disponível para esta chave API.';
       }
 
       if (httpStatus === 400) {
@@ -1699,7 +1729,7 @@ INSTRUÇÕES DE AÇÃO:
       let res = await fetch(url, options);
       if ([429, 500, 503].includes(res.status)) {
         await new Promise(r => setTimeout(r, 1500));
-        res = await fetch(url.replace('gemini-3.8-flash', 'gemini-3.5-flash-lite'), options);
+        res = await fetch(url.replace('gemini-3.5-flash-lite', 'gemini-3.8-flash'), { ...options, body: options.body.replace('"thinkingLevel":"minimal"', '"thinkingLevel":"low"') });
       }
       return res;
     }
@@ -1738,7 +1768,7 @@ INSTRUÇÕES DE AÇÃO:
 
       setOrbState('thinking', replyLang === 'en-GB' ? 'PROCESSING...' : 'A PROCESSAR...');
 
-      const modelName = 'gemini-3.8-flash';
+      const modelName = 'gemini-3.5-flash-lite';
       const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKeyToUse)}`;
 
       const nextHistory = [
@@ -1757,7 +1787,7 @@ INSTRUÇÕES DE AÇÃO:
         generationConfig: {
           maxOutputTokens: 2048,
           thinkingConfig: {
-            thinkingLevel: 'low'
+            thinkingLevel: 'minimal'
           }
         }
       };
@@ -1881,13 +1911,13 @@ INSTRUÇÕES DE AÇÃO:
         if (connText) connText.textContent = 'NOT CONFIGURED';
         if (connDot) connDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
       } else if (state === 'testing') {
-        if (statusMsg) statusMsg.textContent = 'TESTING... A verificar chave com gemini-3.8-flash...';
+        if (statusMsg) statusMsg.textContent = 'TESTING... A verificar chave com gemini-3.5-flash-lite...';
         if (indicator) indicator.classList.add('hidden');
         if (connText) connText.textContent = 'TESTING...';
         if (connDot) connDot.className = 'w-1.5 h-1.5 rounded-full bg-sky-300 animate-ping';
       } else if (state === 'connected') {
         apiKeyVerified = true;
-        if (statusMsg) statusMsg.textContent = '✓ CONNECTED — Chave verificada com sucesso em gemini-3.8-flash.';
+        if (statusMsg) statusMsg.textContent = '✓ CONNECTED — Chave verificada com sucesso em gemini-3.5-flash-lite.';
         if (indicator) indicator.classList.remove('hidden');
         if (connText) connText.textContent = 'CONNECTED';
         if (connDot) connDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
@@ -1920,13 +1950,13 @@ INSTRUÇÕES DE AÇÃO:
         return false;
       }
 
-      const testUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(keyToTest)}`;
+      const testUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(keyToTest)}`;
       const testPayload = {
         contents: [{ role: 'user', parts: [{ text: 'ping' }] }],
         generationConfig: {
           maxOutputTokens: 8,
           thinkingConfig: {
-            thinkingLevel: 'low'
+            thinkingLevel: 'minimal'
           }
         }
       };
