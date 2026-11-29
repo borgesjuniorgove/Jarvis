@@ -1694,6 +1694,16 @@ INSTRUÇÕES DE AÇÃO:
 - Se pedir o briefing ou resumo do dia, dê um diagnóstico claro: o que já foi feito, o que falta executar agora e um empurrão motivacional firme para equilibrar negócios e provas.`;
     }
 
+    // Se o modelo principal estiver sobrecarregado, tenta o alternativo
+    async function geminiFetch(url, options) {
+      let res = await fetch(url, options);
+      if ([429, 500, 503].includes(res.status)) {
+        await new Promise(r => setTimeout(r, 1500));
+        res = await fetch(url.replace('gemini-3.8-flash', 'gemini-3.5-flash-lite'), options);
+      }
+      return res;
+    }
+
     async function processUserCommand(userText) {
       clearJarvisError();
       const replyLang = detectLanguageFromText(userText);
@@ -1756,7 +1766,7 @@ INSTRUÇÕES DE AÇÃO:
       let apiErrorObj = null;
 
       try {
-        const response = await fetch(apiUrl, {
+        const response = await geminiFetch(apiUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
@@ -1922,7 +1932,7 @@ INSTRUÇÕES DE AÇÃO:
       };
 
       try {
-        const res = await fetch(testUrl, {
+        const res = await geminiFetch(testUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(testPayload)
