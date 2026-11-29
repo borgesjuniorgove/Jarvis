@@ -666,6 +666,12 @@
         <!-- Voice & Audio Calibration -->
         <div class="p-4 rounded-2xl bg-slate-950/70 border border-sky-400/20 space-y-3">
           <div class="font-semibold text-sky-100">Calibração de Voz &amp; Idioma</div>
+          <label class="block text-[11px] text-sky-300/70">Voz em inglês
+            <select id="voiceSelectEn" onchange="chooseVoice('en-GB', this.value)" class="mt-1 w-full bg-slate-900 border border-sky-400/25 rounded-xl px-2.5 py-2 text-xs text-sky-50 outline-none"></select>
+          </label>
+          <label class="block text-[11px] text-sky-300/70">Voz em português
+            <select id="voiceSelectPt" onchange="chooseVoice('pt-BR', this.value)" class="mt-1 w-full bg-slate-900 border border-sky-400/25 rounded-xl px-2.5 py-2 text-xs text-sky-50 outline-none"></select>
+          </label>
           <div class="grid grid-cols-2 gap-2.5">
             <button
               onclick="setLanguage('en-GB'); testJarvisVoice();"
@@ -1080,8 +1086,39 @@
       }
     }
 
+    // Lista as vozes instaladas neste aparelho e guarda a escolhida
+    function fillVoiceSelectors() {
+      loadVoices();
+      [['en-GB', 'voiceSelectEn', /^en/i], ['pt-BR', 'voiceSelectPt', /^pt/i]].forEach(([lang, id, match]) => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        const list = availableVoices.filter(v => match.test(v.lang))
+          .sort((a, b) => a.name.localeCompare(b.name));
+        sel.innerHTML = '<option value="">Automática</option>' + list.map(v =>
+          `<option value="${escapeHtml(v.name)}">${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`).join('');
+        const saved = localStorage.getItem('jarvis_voice_' + lang) || '';
+        sel.value = list.some(v => v.name === saved) ? saved : '';
+      });
+    }
+
+    function chooseVoice(lang, name) {
+      localStorage.setItem('jarvis_voice_' + lang, name);
+      unlockMobileAudio();
+      setLanguage(lang);
+      speakJarvis(lang === 'en-GB'
+        ? 'Systems online, Sir. This is my voice.'
+        : 'Sistemas operacionais. Esta é a minha voz.', lang, true);
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.addEventListener('voiceschanged', fillVoiceSelectors);
+    }
+
     function pickBestVoice(lang) {
       if (!availableVoices.length) loadVoices();
+      const savedName = localStorage.getItem('jarvis_voice_' + lang);
+      const savedVoice = availableVoices.find(v => v.name === savedName);
+      if (savedVoice) return savedVoice;
       if (lang === 'en-GB') {
         // Prioritize classic British male Jarvis-like voices
         return (
@@ -1876,6 +1913,7 @@ INSTRUÇÕES DE AÇÃO:
     function openSettingsModal() {
       const modal = document.getElementById('settingsModal');
       document.getElementById('geminiApiKeyInput').value = geminiApiKey;
+      fillVoiceSelectors();
       renderApiKeyBadgeState(
         geminiApiKey
           ? (apiKeyVerified ? 'connected' : 'unverified')
