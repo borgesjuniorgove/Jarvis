@@ -1,0 +1,2784 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JARVIS — Business Operations Command Center</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans, Inter, and JetBrains Mono (for live seconds clock) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            jarvis: {
+              50: '#F0F9FF',
+              100: '#E0F2FE',
+              200: '#BAE6FD',
+              300: '#7DD3FC',
+              400: '#38BDF8',
+              500: '#0EA5E9',
+              600: '#0284C7',
+              700: '#0369A1',
+              800: '#075985',
+              900: '#0C4A6E',
+              950: '#040914',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --jarvis-primary: #0EA5E9;
+      --jarvis-glow: #38BDF8;
+      --jarvis-deep: #0284C7;
+      --void-top: #02050C;
+      --void-mid: #040B1A;
+      --void-bottom: #061229;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: var(--void-top);
+      color: #F0F9FF;
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Deep Cosmic Void Background (NO stars, NO sci-fi grid, pure atmospheric volumetric depth) */
+    .cosmic-void {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 44%, rgba(14, 165, 233, 0.14) 0%, rgba(2, 132, 199, 0.05) 28%, rgba(4, 9, 20, 0) 62%),
+        radial-gradient(ellipse at 18% 22%, rgba(12, 74, 110, 0.24) 0%, transparent 52%),
+        radial-gradient(ellipse at 84% 78%, rgba(3, 105, 161, 0.20) 0%, transparent 56%),
+        linear-gradient(180deg, #02040A 0%, #040B18 48%, #061126 100%);
+    }
+
+    .nebula-drift {
+      position: fixed;
+      width: 72vw;
+      height: 72vw;
+      max-width: 920px;
+      max-height: 920px;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -52%);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.09) 0%, rgba(14, 165, 233, 0.03) 45%, transparent 72%);
+      filter: blur(48px);
+      animation: nebulaBreath 14s ease-in-out infinite alternate;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    @keyframes nebulaBreath {
+      0% {
+        transform: translate(-50%, -52%) scale(0.95);
+        opacity: 0.72;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(1.08);
+        opacity: 1;
+      }
+    }
+
+    /* Glassmorphic Monochromatic Blue Panels */
+    .glass-branch {
+      background: linear-gradient(155deg, rgba(10, 24, 48, 0.72) 0%, rgba(6, 15, 32, 0.84) 100%);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(56, 189, 248, 0.16);
+      box-shadow:
+        0 18px 44px -12px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 0 rgba(186, 230, 253, 0.12);
+      transition:
+        transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.3s ease,
+        box-shadow 0.3s ease;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .glass-branch:hover {
+      border-color: rgba(56, 189, 248, 0.42);
+      box-shadow:
+        0 24px 54px -10px rgba(2, 132, 199, 0.24),
+        inset 0 1px 0 0 rgba(186, 230, 253, 0.24);
+    }
+
+    /* Subtle Autonomous Zero-Gravity Float Animations for the 4 Branches */
+    @keyframes floatBranch1 {
+      0%, 100% { transform: translateY(0px) rotateX(0deg) rotateY(0deg); }
+      50% { transform: translateY(-7px) rotateX(1.2deg) rotateY(-1deg); }
+    }
+    @keyframes floatBranch2 {
+      0%, 100% { transform: translateY(0px) rotateX(0deg) rotateY(0deg); }
+      50% { transform: translateY(-8px) rotateX(-1deg) rotateY(1.2deg); }
+    }
+    @keyframes floatBranch3 {
+      0%, 100% { transform: translateY(0px) rotateX(0deg) rotateY(0deg); }
+      50% { transform: translateY(-6px) rotateX(1deg) rotateY(1deg); }
+    }
+    @keyframes floatBranch4 {
+      0%, 100% { transform: translateY(0px) rotateX(0deg) rotateY(0deg); }
+      50% { transform: translateY(-7px) rotateX(-1.2deg) rotateY(-1deg); }
+    }
+
+    .float-1 { animation: floatBranch1 7.5s ease-in-out infinite; }
+    .float-2 { animation: floatBranch2 8.4s ease-in-out infinite; }
+    .float-3 { animation: floatBranch3 9.1s ease-in-out infinite; }
+    .float-4 { animation: floatBranch4 7.9s ease-in-out infinite; }
+
+    .branch-wrapper:hover .float-1,
+    .branch-wrapper:hover .float-2,
+    .branch-wrapper:hover .float-3,
+    .branch-wrapper:hover .float-4 {
+      animation-play-state: paused;
+    }
+
+    /* Central Orb Zero-Gravity Levitation */
+    @keyframes orbLevitate {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .orb-levitate {
+      animation: orbLevitate 6.5s ease-in-out infinite;
+    }
+
+    /* Custom Scrollbar (Monochromatic Blue) */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(4, 11, 26, 0.4);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.28);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(56, 189, 248, 0.5);
+    }
+
+    /* Subtle pulse ring for mic active state */
+    @keyframes micRipple {
+      0% { transform: scale(1); opacity: 0.65; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
+    .mic-pulse::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      border: 1.5px solid #38BDF8;
+      animation: micRipple 1.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-500/30 selection:text-sky-100">
+
+  <!-- Deep Space Atmospheric Background -->
+  <div class="cosmic-void"></div>
+  <div class="nebula-drift"></div>
+
+  <!-- Main Viewport Container -->
+  <div class="relative z-10 min-h-screen flex flex-col justify-between px-4 sm:px-6 lg:px-10 py-4 sm:py-5 max-w-[1600px] mx-auto">
+
+    <!-- TOP COMMAND BAR -->
+    <header class="w-full flex flex-wrap items-center justify-between gap-3 pb-2">
+      <!-- Brand & System Status -->
+      <div class="flex items-center gap-3.5">
+        <div class="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center shadow-[0_0_20px_rgba(14,165,233,0.25)]">
+          <div class="w-3.5 h-3.5 rounded-full bg-sky-400 shadow-[0_0_12px_#38BDF8]"></div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2.5">
+            <h1 class="text-base sm:text-lg font-semibold tracking-tight text-sky-50">JARVIS</h1>
+            <span id="connectionBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-sky-500/10 border border-sky-400/25 text-sky-300">
+              <span id="connectionDot" class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse"></span>
+              <span id="connectionText">NÚCLEO ATIVO</span>
+            </span>
+          </div>
+          <p class="text-[11px] text-sky-200/55 hidden sm:block">Centro de Comando Operacional &amp; Assistente Executivo</p>
+        </div>
+      </div>
+
+      <!-- Live Date & Digital Clock with Seconds + Quick Controls -->
+      <div class="flex items-center gap-2.5 sm:gap-3.5 ml-auto">
+        <!-- Live Date & HH:MM:SS Clock -->
+        <div class="px-3.5 py-1.5 rounded-2xl bg-slate-900/60 backdrop-blur-md border border-sky-400/20 flex items-center gap-3 shadow-inner">
+          <div class="text-right hidden md:block">
+            <div id="liveDate" class="text-xs font-medium text-sky-100/90 capitalize">--</div>
+            <div class="text-[10px] text-sky-300/50">Operações &amp; Faculdade</div>
+          </div>
+          <div class="h-6 w-px bg-sky-400/15 hidden md:block"></div>
+          <div class="flex items-baseline gap-1 font-mono">
+            <span id="liveTimeHM" class="text-sm sm:text-base font-semibold tracking-wider text-sky-50">00:00</span>
+            <span id="liveTimeSec" class="text-xs sm:text-sm font-medium text-sky-400">:00</span>
+          </div>
+        </div>
+
+        <!-- Daily Debrief / Accountability Trigger -->
+        <button
+          onclick="unlockMobileAudio(); triggerDailyBriefing();"
+          title="Pedir Briefing / Resumo do Dia ao Jarvis"
+          class="px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 active:scale-95 border border-sky-400/30 text-sky-200 text-xs font-medium flex items-center gap-1.5 transition cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span class="hidden sm:inline">Briefing do Dia</span>
+        </button>
+
+        <!-- Settings & API Key Modal Button -->
+        <button
+          onclick="openSettingsModal()"
+          title="Configurar API Key, Voz e Dados"
+          class="p-2.5 rounded-xl bg-slate-900/70 hover:bg-sky-500/20 active:scale-95 border border-sky-400/20 text-sky-200 transition cursor-pointer relative"
+        >
+          <svg class="w-4 h-4 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span id="apiKeyIndicator" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-sky-400 border-2 border-slate-950"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN ORBITAL WORKSPACE -->
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-center my-2">
+
+      <!-- LEFT COLUMN BRANCHES (Desktop: Col 1-4) -->
+      <div class="lg:col-span-4 flex flex-col gap-5 order-2 lg:order-1">
+
+        <!-- BRANCH 1: DAILY EXECUTION & FOCUS -->
+        <div class="branch-wrapper perspective-[1100px]">
+          <section
+            id="card-tasks"
+            onmousemove="handleTilt(event, this)"
+            onmouseleave="resetTilt(this)"
+            class="glass-branch float-1 rounded-3xl p-5 flex flex-col justify-between"
+          >
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_8px_#38BDF8]"></span>
+                  <h2 class="text-sm font-semibold tracking-wide text-sky-50">Execução &amp; Foco Hoje</h2>
+                </div>
+                <p class="text-xs text-sky-200/60 mt-0.5">Tarefas diretas — zero perda de tempo a planear</p>
+              </div>
+              <button
+                onclick="openBranchModal('tasks')"
+                class="px-2.5 py-1 rounded-xl bg-sky-500/10 hover:bg-sky-500/25 border border-sky-400/20 text-[11px] font-medium text-sky-300 transition cursor-pointer"
+              >
+                Abrir Aba
+              </button>
+            </div>
+
+            <!-- Compact Task List (Top 4 items) -->
+            <div id="previewTasksList" class="space-y-2 my-1"></div>
+
+            <!-- Quick Add Inline -->
+            <form onsubmit="quickAddTask(event)" class="mt-3 pt-3 border-t border-sky-400/10 flex items-center gap-2">
+              <input
+                id="quickTaskInput"
+                type="text"
+                placeholder="Nova ação direta para hoje..."
+                class="flex-1 bg-slate-950/60 border border-sky-400/20 focus:border-sky-400/50 rounded-xl px-3 py-1.5 text-xs text-sky-50 placeholder-sky-300/35 outline-none transition"
+              />
+              <button
+                type="submit"
+                class="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/30 text-sky-200 text-xs font-medium transition cursor-pointer"
+              >
+                +
+              </button>
+            </form>
+          </section>
+        </div>
+
+        <!-- BRANCH 2: E-COMMERCE & CASH FLOW -->
+        <div class="branch-wrapper perspective-[1100px]">
+          <section
+            id="card-ecommerce"
+            onmousemove="handleTilt(event, this)"
+            onmouseleave="resetTilt(this)"
+            class="glass-branch float-2 rounded-3xl p-5 flex flex-col justify-between"
+          >
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_8px_#38BDF8]"></span>
+                  <h2 class="text-sm font-semibold tracking-wide text-sky-50">E-Commerce &amp; Caixa</h2>
+                </div>
+                <p class="text-xs text-sky-200/60 mt-0.5">Motor de liquidez &amp; leads de anúncios</p>
+              </div>
+              <button
+                onclick="openBranchModal('ecommerce')"
+                class="px-2.5 py-1 rounded-xl bg-sky-500/10 hover:bg-sky-500/25 border border-sky-400/20 text-[11px] font-medium text-sky-300 transition cursor-pointer"
+              >
+                Gerir Caixa
+              </button>
+            </div>
+
+            <!-- KPI Row -->
+            <div class="grid grid-cols-3 gap-2 my-1">
+              <div class="rounded-2xl bg-slate-950/55 border border-sky-400/15 p-2.5">
+                <span class="text-[10px] text-sky-300/60 block">Receita Mês</span>
+                <span id="kpiRevenue" class="text-sm font-semibold text-sky-50 mt-0.5 block">0 MT</span>
+              </div>
+              <div class="rounded-2xl bg-slate-950/55 border border-sky-400/15 p-2.5">
+                <span class="text-[10px] text-sky-300/60 block">Caixa Líquido</span>
+                <span id="kpiNetCash" class="text-sm font-semibold text-sky-300 mt-0.5 block">0 MT</span>
+              </div>
+              <div class="rounded-2xl bg-slate-950/55 border border-sky-400/15 p-2.5">
+                <span class="text-[10px] text-sky-300/60 block">Leads Ads</span>
+                <div class="flex items-center justify-between mt-0.5">
+                  <span id="kpiLeads" class="text-sm font-semibold text-sky-50">0</span>
+                  <button
+                    onclick="decrementLead()"
+                    title="Marcar 1 lead respondido"
+                    class="text-[10px] px-1.5 py-0.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 cursor-pointer"
+                  >
+                    -1
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div id="previewEcomNotes" class="mt-2.5 text-xs text-sky-100/75 bg-sky-950/30 border border-sky-400/10 rounded-xl px-3 py-2 flex items-center justify-between">
+              <span id="ecomHighlightText" class="truncate">A carregar métricas...</span>
+              <span class="text-[10px] text-sky-400 font-medium ml-2 shrink-0">Ativo</span>
+            </div>
+          </section>
+        </div>
+
+      </div>
+
+      <!-- CENTERPIECE: FLOATING REACTIVE ORB ("A ÓRBITA") & VOICE/TEXT COMMAND CORE (Desktop: Col 5-8) -->
+      <div class="lg:col-span-4 flex flex-col items-center justify-center order-1 lg:order-2 py-2 sm:py-4">
+
+        <!-- Floating Orb Container -->
+        <div class="relative flex items-center justify-center orb-levitate select-none">
+          <!-- Outer Ambient Halo -->
+          <div id="orbHalo" class="absolute w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-sky-500/10 blur-2xl transition-all duration-500"></div>
+
+          <!-- Interactive HTML5 Canvas Orb -->
+          <canvas
+            id="jarvisOrbCanvas"
+            onclick="unlockMobileAudio(); toggleMicrophone();"
+            title="Clique para falar com o Jarvis"
+            class="relative z-10 w-60 h-60 sm:w-72 sm:h-72 cursor-pointer"
+          ></canvas>
+
+          <!-- Subtle State Label floating right below the core -->
+          <div class="absolute -bottom-2 z-20 px-3 py-1 rounded-full bg-slate-950/80 backdrop-blur-md border border-sky-400/25 flex items-center gap-2 shadow-lg">
+            <span id="orbStateDot" class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
+            <span id="orbStateLabel" class="text-[11px] font-medium tracking-wide text-sky-200">EM ESPERA • PRONTO</span>
+          </div>
+        </div>
+
+        <!-- Jarvis Live Response / Subtitle Glass Box -->
+        <div class="w-full max-w-md mt-6 px-4 py-3 rounded-2xl bg-slate-950/65 backdrop-blur-xl border border-sky-400/20 shadow-[0_12px_32px_rgba(0,0,0,0.5)]">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-sky-400">Jarvis</span>
+              <!-- Tap to Hear Button (Appears if mobile/browser blocks delayed speech playback) -->
+              <button
+                id="tapToHearBtn"
+                onclick="replayBlockedSpeech()"
+                class="hidden px-2 py-0.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-[10px] items-center gap-1 shadow-[0_0_12px_rgba(56,189,248,0.5)] transition cursor-pointer"
+              >
+                <span>🔊</span>
+                <span id="tapToHearLabel">Toque para ouvir</span>
+              </button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <!-- Voice Language Toggle (EN-GB vs PT-BR) -->
+              <button
+                id="langToggleBtn"
+                onclick="unlockMobileAudio(); toggleLanguage();"
+                title="Alternar Idioma e Voz (Inglês Britânico / Português Brasil)"
+                class="px-2 py-0.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/25 text-[10px] font-medium text-sky-200 transition cursor-pointer"
+              >
+                PT-BR • Voz BR
+              </button>
+              <!-- Audio Mute/Unmute Toggle -->
+              <button
+                id="muteToggleBtn"
+                onclick="unlockMobileAudio(); toggleVoiceOutput();"
+                title="Ativar / Silenciar Voz do Jarvis"
+                class="p-1 rounded-lg bg-sky-500/10 hover:bg-sky-500/25 border border-sky-400/20 text-sky-300 transition cursor-pointer"
+              >
+                <svg id="iconSpeakerOn" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                </svg>
+                <svg id="iconSpeakerOff" class="w-3.5 h-3.5 hidden text-sky-400/40" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <p id="jarvisTranscript" class="text-xs sm:text-sm text-sky-50/95 leading-relaxed max-h-24 overflow-y-auto pr-1">
+            Bom dia. A órbita está operacional. Tens tarefas prioritárias na faculdade e leads de anúncios a aguardar resposta. Por onde começamos?
+          </p>
+          <p id="jarvisErrorBox" class="text-[11px] text-amber-300 bg-amber-950/50 border border-amber-400/30 rounded-xl px-2.5 py-1.5 mt-2 hidden leading-snug"></p>
+          <p id="userHeardText" class="text-[11px] text-sky-300/60 italic mt-1.5 hidden"></p>
+        </div>
+
+        <!-- Unified Voice & Text Command Bar -->
+        <div class="w-full max-w-md mt-3">
+          <form onsubmit="unlockMobileAudio(); handleTextCommand(event);" class="flex items-center gap-1.5 sm:gap-2 p-1.5 rounded-2xl bg-slate-900/80 backdrop-blur-xl border border-sky-400/25 focus-within:border-sky-400/60 shadow-[0_10px_30px_rgba(2,132,199,0.18)] transition">
+            <!-- Microphone Button -->
+            <button
+              type="button"
+              id="micBtn"
+              onclick="unlockMobileAudio(); toggleMicrophone();"
+              title="Falar com o Jarvis (Microfone)"
+              class="relative w-10 h-10 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/35 flex items-center justify-center text-sky-200 shrink-0 transition cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+              </svg>
+            </button>
+
+            <!-- Conversation Mode Toggle -->
+            <button
+              type="button"
+              id="convModeBtn"
+              onclick="unlockMobileAudio(); toggleConversationMode();"
+              title="Modo Conversa Contínua (Ouve novamente após o Jarvis terminar de falar)"
+              class="h-10 px-2.5 rounded-xl bg-slate-950/70 hover:bg-sky-500/20 border border-sky-400/20 text-[10px] font-semibold text-sky-300/80 flex items-center gap-1 shrink-0 transition cursor-pointer"
+            >
+              <span id="convModeDot" class="w-1.5 h-1.5 rounded-full bg-sky-400/40"></span>
+              <span id="convModeLabel">Conv: OFF</span>
+            </button>
+
+            <!-- Command Input -->
+            <input
+              id="commandInput"
+              type="text"
+              autocomplete="off"
+              placeholder="Escreva ou fale um comando para o Jarvis..."
+              class="flex-1 min-w-0 bg-transparent text-xs sm:text-sm text-sky-50 placeholder-sky-300/40 px-2 py-2 outline-none"
+            />
+
+            <!-- Send Button -->
+            <button
+              type="submit"
+              onclick="unlockMobileAudio()"
+              title="Enviar comando (Jarvis responde em voz e texto)"
+              class="px-3.5 h-10 rounded-xl bg-sky-500 hover:bg-sky-400 active:scale-95 text-slate-950 font-semibold text-xs flex items-center gap-1.5 shrink-0 transition cursor-pointer shadow-[0_0_18px_rgba(14,165,233,0.45)]"
+            >
+              <span>Enviar</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </button>
+          </form>
+
+          <!-- Permission / Mic Helper Banner (Hidden unless mic is blocked or needs attention) -->
+          <div id="micPermissionBanner" class="hidden mt-2 px-3.5 py-2.5 rounded-xl bg-sky-950/90 border border-sky-400/30 text-[11px] text-sky-200 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div id="micPermissionMsg" class="leading-relaxed">Permissão de microfone necessária para voz ao vivo.</div>
+              <button onclick="requestMicPermissionExplicit()" class="px-2.5 py-1 rounded-lg bg-sky-500/25 hover:bg-sky-500/40 text-sky-100 font-medium shrink-0 cursor-pointer">
+                Testar Mic
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN BRANCHES (Desktop: Col 9-12) -->
+      <div class="lg:col-span-4 flex flex-col gap-5 order-3">
+
+        <!-- BRANCH 3: ARCHITECTURE & PORTFOLIO PROJECTS -->
+        <div class="branch-wrapper perspective-[1100px]">
+          <section
+            id="card-projects"
+            onmousemove="handleTilt(event, this)"
+            onmouseleave="resetTilt(this)"
+            class="glass-branch float-3 rounded-3xl p-5 flex flex-col justify-between"
+          >
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_8px_#38BDF8]"></span>
+                  <h2 class="text-sm font-semibold tracking-wide text-sky-50">Projetos &amp; Portfólio</h2>
+                </div>
+                <p class="text-xs text-sky-200/60 mt-0.5">ArchiCAD • Viabilidade Comercial • Imobiliário</p>
+              </div>
+              <button
+                onclick="openBranchModal('projects')"
+                class="px-2.5 py-1 rounded-xl bg-sky-500/10 hover:bg-sky-500/25 border border-sky-400/20 text-[11px] font-medium text-sky-300 transition cursor-pointer"
+              >
+                Projetos
+              </button>
+            </div>
+
+            <div id="previewProjectsList" class="space-y-2.5 my-1"></div>
+          </section>
+        </div>
+
+        <!-- BRANCH 4: ACADEMIC & EXAMS -->
+        <div class="branch-wrapper perspective-[1100px]">
+          <section
+            id="card-academic"
+            onmousemove="handleTilt(event, this)"
+            onmouseleave="resetTilt(this)"
+            class="glass-branch float-4 rounded-3xl p-5 flex flex-col justify-between"
+          >
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_8px_#38BDF8]"></span>
+                  <h2 class="text-sm font-semibold tracking-wide text-sky-50">Faculdade &amp; Provas</h2>
+                </div>
+                <p class="text-xs text-sky-200/60 mt-0.5">Construção Civil • Frequências &amp; Entregas</p>
+              </div>
+              <button
+                onclick="openBranchModal('academic')"
+                class="px-2.5 py-1 rounded-xl bg-sky-500/10 hover:bg-sky-500/25 border border-sky-400/20 text-[11px] font-medium text-sky-300 transition cursor-pointer"
+              >
+                Calendário
+              </button>
+            </div>
+
+            <div id="previewAcademicList" class="space-y-2 my-1"></div>
+          </section>
+        </div>
+
+      </div>
+
+    </main>
+
+    <!-- SUBTLE BOTTOM WORKSPACE SHORTCUTS (Tools where daily work lives) -->
+    <footer class="w-full pt-2 flex flex-wrap items-center justify-between gap-3 text-[11px] text-sky-200/50">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-sky-300/40">Ecossistema:</span>
+        <a href="https://docs.google.com" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-slate-900/50 hover:bg-sky-500/15 border border-sky-400/15 text-sky-200/75 transition">Google Docs</a>
+        <a href="https://calendar.google.com" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-slate-900/50 hover:bg-sky-500/15 border border-sky-400/15 text-sky-200/75 transition">Google Calendar</a>
+        <a href="https://miro.com" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-slate-900/50 hover:bg-sky-500/15 border border-sky-400/15 text-sky-200/75 transition">Miro</a>
+        <a href="https://www.canva.com" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-slate-900/50 hover:bg-sky-500/15 border border-sky-400/15 text-sky-200/75 transition">Canva</a>
+      </div>
+      <div>
+        <span>Comando por Voz &amp; Texto • Sincronizado Localmente</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- =====================================================================
+       EXPANDED BRANCH DRAWER / MODAL (Manage Tasks, E-com, Projects, Exams)
+       ===================================================================== -->
+  <div id="branchModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+    <div class="w-full max-w-2xl rounded-3xl bg-[#061024] border border-sky-400/30 shadow-[0_25px_70px_rgba(0,0,0,0.85)] overflow-hidden flex flex-col max-h-[88vh]">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-sky-400/15 flex items-center justify-between">
+        <div>
+          <h3 id="branchModalTitle" class="text-base font-semibold text-sky-50">Módulo Operacional</h3>
+          <p id="branchModalSubtitle" class="text-xs text-sky-300/60 mt-0.5">Gestão detalhada</p>
+        </div>
+        <button onclick="closeBranchModal()" class="p-2 rounded-xl bg-sky-500/10 hover:bg-sky-500/25 text-sky-200 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Dynamic Body -->
+      <div id="branchModalBody" class="p-6 overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       SETTINGS, GEMINI API KEY, VOICE & ZERO-OUT MODAL
+       ===================================================================== -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+    <div class="w-full max-w-lg rounded-3xl bg-[#061024] border border-sky-400/30 shadow-[0_25px_70px_rgba(0,0,0,0.85)] overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-6 py-4 border-b border-sky-400/15 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-semibold text-sky-50">Configuração do Núcleo Jarvis</h3>
+          <p class="text-xs text-sky-300/60 mt-0.5">Conexão Gemini API, Voz Britânica / PT-BR &amp; Dados</p>
+        </div>
+        <button onclick="closeSettingsModal()" class="p-2 rounded-xl bg-sky-500/10 hover:bg-sky-500/25 text-sky-200 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-5 text-xs sm:text-sm">
+        <!-- Gemini API Key Section (For Standalone Export Use) -->
+        <div class="p-4 rounded-2xl bg-slate-950/70 border border-sky-400/20 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label for="geminiApiKeyInput" class="font-semibold text-sky-100">Google Gemini API Key (Uso Externo / Exportado)</label>
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-[11px] text-sky-400 hover:underline">Obter chave gratuita →</a>
+          </div>
+          <p class="text-xs text-sky-200/60 leading-relaxed">
+            Cole a sua chave <code class="text-sky-300">AIza...</code> para que este ficheiro funcione ligado ao cérebro do Gemini mesmo quando aberto localmente no seu computador fora desta plataforma.
+          </p>
+          <div class="flex gap-2">
+            <input
+              id="geminiApiKeyInput"
+              type="password"
+              placeholder="AIzaSy..."
+              class="flex-1 bg-slate-900 border border-sky-400/25 focus:border-sky-400 rounded-xl px-3 py-2 text-xs text-sky-50 outline-none"
+            />
+            <button
+              onclick="saveApiKey()"
+              class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs transition cursor-pointer"
+            >
+              Guardar
+            </button>
+          </div>
+          <div id="apiKeyStatusMsg" class="text-[11px] text-sky-300/75"></div>
+        </div>
+
+        <!-- Voice & Audio Calibration -->
+        <div class="p-4 rounded-2xl bg-slate-950/70 border border-sky-400/20 space-y-3">
+          <div class="font-semibold text-sky-100">Calibração de Voz &amp; Idioma</div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button
+              onclick="setLanguage('en-GB'); testJarvisVoice();"
+              class="p-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-left transition cursor-pointer"
+            >
+              <div class="font-semibold text-xs text-sky-100">English (British Jarvis)</div>
+              <div class="text-[10px] text-sky-300/65 mt-0.5">Sotaque britânico clássico • Testar</div>
+            </button>
+            <button
+              onclick="setLanguage('pt-BR'); testJarvisVoice();"
+              class="p-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-left transition cursor-pointer"
+            >
+              <div class="font-semibold text-xs text-sky-100">Português (Brasil)</div>
+              <div class="text-[10px] text-sky-300/65 mt-0.5">Voz natural PT-BR • Testar</div>
+            </button>
+          </div>
+          <button
+            onclick="requestMicPermissionExplicit()"
+            class="w-full py-2 rounded-xl bg-slate-900 hover:bg-sky-500/20 border border-sky-400/20 text-xs text-sky-200 font-medium transition cursor-pointer"
+          >
+            Verificar / Ativar Permissão de Microfone
+          </button>
+        </div>
+
+        <!-- Zero-Out Sample Data Section (For when ready to enter real numbers) -->
+        <div class="p-4 rounded-2xl bg-slate-950/70 border border-sky-400/20 space-y-2.5">
+          <div class="font-semibold text-sky-100">Limpeza para Dados Reais</div>
+          <p class="text-xs text-sky-200/60 leading-relaxed">
+            Os dados atuais são de demonstração para testar o fluxo. Quando estiver pronto para preencher os seus números reais, clique abaixo para zerar tudo mantendo as 4 abas intactas.
+          </p>
+          <div id="resetConfirmBox" class="pt-1">
+            <button
+              onclick="showResetConfirmation()"
+              class="w-full py-2 rounded-xl bg-sky-950 hover:bg-sky-900/70 border border-sky-400/30 text-xs font-medium text-sky-200 transition cursor-pointer"
+            >
+              Zerar Dados de Teste (Iniciar Modo Real)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Pill (Replaces any alert/confirm) -->
+  <div id="toastNotification" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-2xl bg-slate-900/95 border border-sky-400/40 text-xs text-sky-100 shadow-[0_10px_30px_rgba(2,132,199,0.3)] backdrop-blur-md transition-all"></div>
+
+  <!-- =====================================================================
+       APPLICATION JAVASCRIPT: ORB ENGINE, VOICE IO, GEMINI AI & STATE
+       ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. DEFAULT SAMPLE STATE (Realistic to User's E-Commerce, ArchiCAD & School)
+    // =========================================================================
+    const DEFAULT_STATE = {
+      tasks: [
+        { id: 't1', title: 'Responder aos 7 leads pendentes dos anúncios de E-commerce', domain: 'E-Commerce', time: '09:00', done: false },
+        { id: 't2', title: 'Finalizar planta de viabilidade comercial no ArchiCAD (Galeria Norte)', domain: 'Projetos', time: '11:00', done: false },
+        { id: 't3', title: 'Revisar matéria de Materiais e Sistemas Construtivos para frequência', domain: 'Faculdade', time: '15:30', done: false },
+        { id: 't4', title: 'Validar reposição de stock dos itens recorrentes e margem líquida', domain: 'E-Commerce', time: '18:00', done: true }
+      ],
+      ecommerce: {
+        revenue: 48500,
+        expenses: 29200,
+        pendingLeads: 7,
+        highlight: 'Campanha ativa: 7 prospects a aguardar resposta no WhatsApp/DM',
+        transactions: [
+          { id: 'e1', label: 'Vendas E-commerce (Semana)', amount: 48500, type: 'in' },
+          { id: 'e2', label: 'Fornecedores & Tráfego Pago', amount: 29200, type: 'out' }
+        ]
+      },
+      projects: [
+        { id: 'p1', name: 'Galeria Comercial & Lojas de Rua', stage: 'Modelagem ArchiCAD', progress: 65, goal: 'Portfólio Comercial (ROI)' },
+        { id: 'p2', name: 'Edifício Misto Escritórios + Café', stage: 'Estudo de Viabilidade', progress: 35, goal: 'Estudo de Rentabilidade' },
+        { id: 'p3', name: 'Reabilitação Espaço Retail', stage: 'Render & Apresentação', progress: 85, goal: 'Fecho de Portfólio' }
+      ],
+      academic: [
+        { id: 'a1', subject: 'Tecnologia da Construção II', task: 'Frequência Escrita', date: 'Em 4 dias', status: 'Foco Alto' },
+        { id: 'a2', subject: 'Inspeção & Patologia de Edifícios', task: 'Relatório Técnico de Campo', date: 'Sexta-feira', status: 'Em curso' },
+        { id: 'a3', subject: 'Estruturas & Betão', task: 'Resolução de Exercícios Tipo', date: 'Próxima Semana', status: 'Pendente' }
+      ]
+    };
+
+    const EMPTY_STATE = {
+      tasks: [],
+      ecommerce: {
+        revenue: 0,
+        expenses: 0,
+        pendingLeads: 0,
+        highlight: 'Sem movimentações registadas ainda. Adicione na aba Gerir Caixa.',
+        transactions: []
+      },
+      projects: [],
+      academic: []
+    };
+
+    let appState = loadState();
+    let currentLang = localStorage.getItem('jarvis_lang') || 'pt-BR'; // 'pt-BR' or 'en-GB'
+    let voiceEnabled = localStorage.getItem('jarvis_voice_enabled') !== 'false';
+    let geminiApiKey = localStorage.getItem('jarvis_gemini_api_key') || '';
+    let conversationHistory = [];
+
+    // Orb & Audio Reactive State
+    let orbMode = 'idle'; // 'idle' | 'listening' | 'thinking' | 'speaking'
+    let audioAmplitude = 0; // 0.0 to 1.0
+    let audioContext = null;
+    let analyserNode = null;
+    let micStream = null;
+    let micDataArray = null;
+    let recognition = null;
+    let isListening = false;
+    let isSpeaking = false;
+    let speechSimInterval = null;
+    let speechKeepAliveInterval = null;
+    let speechStartWatchdog = null;
+    let audioUnlocked = false;
+    let lastBlockedSpeech = null;
+
+    // Conversation Mode State
+    let conversationMode = false;
+    let silentAttempts = 0;
+    let convRestartTimer = null;
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem('jarvis_command_state_v1');
+        if (saved) return JSON.parse(saved);
+      } catch (e) {
+        console.warn('Erro ao carregar estado local:', e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('jarvis_command_state_v1', JSON.stringify(appState));
+      } catch (e) {
+        console.warn('Erro ao salvar estado:', e);
+      }
+      renderAllBranches();
+    }
+
+    // =========================================================================
+    // 2. REAL-TIME CLOCK WITH SECONDS (HH:MM:SS) & DATE
+    // =========================================================================
+    function updateClock() {
+      const now = new Date();
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+
+      document.getElementById('liveTimeHM').textContent = `${hours}:${minutes}`;
+      document.getElementById('liveTimeSec').textContent = `:${seconds}`;
+
+      const locale = currentLang === 'en-GB' ? 'en-GB' : 'pt-PT';
+      const dateStr = now.toLocaleDateString(locale, {
+        weekday: 'short',
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      });
+      document.getElementById('liveDate').textContent = dateStr;
+    }
+
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // =========================================================================
+    // 3. FLOATING REACTIVE ORB ("A ÓRBITA") — HTML5 CANVAS HARMONIC ENGINE
+    // =========================================================================
+    const canvas = document.getElementById('jarvisOrbCanvas');
+    const ctx = canvas.getContext('2d');
+    let orbPhase = 0;
+
+    function resizeOrbCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+    }
+
+    window.addEventListener('resize', resizeOrbCanvas);
+
+    function animateOrb() {
+      const rect = canvas.getBoundingClientRect();
+      const w = rect.width || 260;
+      const h = rect.height || 260;
+      const cx = w / 2;
+      const cy = h / 2;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Sample real microphone amplitude if listening
+      if (isListening && analyserNode && micDataArray) {
+        analyserNode.getByteFrequencyData(micDataArray);
+        let sum = 0;
+        for (let i = 0; i < micDataArray.length; i++) {
+          sum += micDataArray[i];
+        }
+        const avg = sum / micDataArray.length;
+        const normalized = Math.min(1, avg / 75);
+        audioAmplitude += (normalized - audioAmplitude) * 0.25;
+      } else if (orbMode === 'idle') {
+        audioAmplitude += (0 - audioAmplitude) * 0.1;
+      }
+
+      // Speed & energy parameters per mode
+      let speed = 0.018;
+      let baseRadius = Math.min(w, h) * 0.23;
+      let waveIntensity = 3.5 + audioAmplitude * 18;
+
+      if (orbMode === 'listening') {
+        speed = 0.032;
+        baseRadius += audioAmplitude * 10;
+      } else if (orbMode === 'thinking') {
+        speed = 0.055;
+        waveIntensity = 7;
+      } else if (orbMode === 'speaking') {
+        speed = 0.042;
+        baseRadius += audioAmplitude * 12;
+        waveIntensity = 5 + audioAmplitude * 22;
+      }
+
+      orbPhase += speed;
+
+      // 1. Soft Volumetric Inner Glow
+      const outerGlow = ctx.createRadialGradient(cx, cy, baseRadius * 0.2, cx, cy, baseRadius * 2.05);
+      outerGlow.addColorStop(0, 'rgba(56, 189, 248, 0.34)');
+      outerGlow.addColorStop(0.5, 'rgba(14, 165, 233, 0.12)');
+      outerGlow.addColorStop(1, 'rgba(2, 132, 199, 0)');
+      ctx.fillStyle = outerGlow;
+      ctx.beginPath();
+      ctx.arc(cx, cy, baseRadius * 2.05, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 2. Three Tilted 3D-like Orbital Gyroscope Rings
+      for (let rIdx = 0; rIdx < 3; rIdx++) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        const tiltAngle = orbPhase * (0.45 + rIdx * 0.22) * (rIdx % 2 === 0 ? 1 : -1) + rIdx * 1.05;
+        ctx.rotate(tiltAngle);
+
+        const rx = baseRadius * (1.36 + rIdx * 0.15) + audioAmplitude * 6;
+        const ry = rx * (0.42 + Math.sin(orbPhase * 0.7 + rIdx) * 0.12);
+
+        ctx.strokeStyle = rIdx === 0
+          ? 'rgba(125, 211, 252, 0.45)'
+          : rIdx === 1
+            ? 'rgba(56, 189, 248, 0.28)'
+            : 'rgba(14, 165, 233, 0.20)';
+        ctx.lineWidth = rIdx === 0 ? 1.5 : 1.1;
+
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Subtle luminous node riding the orbital ring
+        const nodeAngle = orbPhase * (1.4 - rIdx * 0.3);
+        const nx = Math.cos(nodeAngle) * rx;
+        const ny = Math.sin(nodeAngle) * ry;
+        ctx.fillStyle = '#BAE6FD';
+        ctx.beginPath();
+        ctx.arc(nx, ny, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // 3. Organic Harmonic Wave Filament Ring (Reacts directly to speech!)
+      for (let layer = 0; layer < 2; layer++) {
+        ctx.beginPath();
+        const points = 96;
+        for (let i = 0; i <= points; i++) {
+          const theta = (i / points) * Math.PI * 2;
+          const wave1 = Math.sin(theta * 4 + orbPhase * 2.2 + layer) * waveIntensity * 0.55;
+          const wave2 = Math.cos(theta * 7 - orbPhase * 1.6) * waveIntensity * 0.35;
+          const radius = baseRadius * (1.04 + layer * 0.08) + wave1 + wave2;
+          const x = cx + Math.cos(theta) * radius;
+          const y = cy + Math.sin(theta) * radius;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.strokeStyle = layer === 0 ? 'rgba(125, 211, 252, 0.75)' : 'rgba(14, 165, 233, 0.38)';
+        ctx.lineWidth = layer === 0 ? 2 : 1.2;
+        ctx.stroke();
+      }
+
+      // 4. Luminous Liquid-Blue Core Sphere
+      const coreGrad = ctx.createRadialGradient(
+        cx - baseRadius * 0.25,
+        cy - baseRadius * 0.25,
+        baseRadius * 0.1,
+        cx,
+        cy,
+        baseRadius * 0.92
+      );
+      coreGrad.addColorStop(0, '#E0F2FE');
+      coreGrad.addColorStop(0.35, '#38BDF8');
+      coreGrad.addColorStop(0.78, '#0284C7');
+      coreGrad.addColorStop(1, 'rgba(7, 89, 133, 0.85)');
+
+      ctx.fillStyle = coreGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, baseRadius * 0.88, 0, Math.PI * 2);
+      ctx.fill();
+
+      requestAnimationFrame(animateOrb);
+    }
+
+    function setOrbState(mode, labelText) {
+      orbMode = mode;
+      const dot = document.getElementById('orbStateDot');
+      const label = document.getElementById('orbStateLabel');
+      const halo = document.getElementById('orbHalo');
+
+      if (labelText) label.textContent = labelText;
+
+      if (mode === 'listening') {
+        dot.className = 'w-2 h-2 rounded-full bg-sky-300 animate-ping';
+        halo.className = 'absolute w-72 h-72 sm:w-80 sm:h-80 rounded-full bg-sky-400/25 blur-2xl transition-all duration-300';
+      } else if (mode === 'thinking') {
+        dot.className = 'w-2 h-2 rounded-full bg-sky-400 animate-spin';
+        halo.className = 'absolute w-68 h-68 sm:w-76 sm:h-76 rounded-full bg-sky-500/20 blur-2xl transition-all duration-300';
+      } else if (mode === 'speaking') {
+        dot.className = 'w-2 h-2 rounded-full bg-sky-200 animate-pulse';
+        halo.className = 'absolute w-72 h-72 sm:w-80 sm:h-80 rounded-full bg-sky-400/25 blur-2xl transition-all duration-300';
+      } else {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-sky-400';
+        halo.className = 'absolute w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-sky-500/10 blur-2xl transition-all duration-500';
+      }
+    }
+
+    // =========================================================================
+    // 4. 3D PERSPECTIVE TILT FOR THE 4 FLOATING BRANCH CARDS
+    // =========================================================================
+    function handleTilt(e, card) {
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const centerX = rect.width / 2;
+      const centerY = rect.height / 2;
+      const rotateX = ((y - centerY) / centerY) * -4.5;
+      const rotateY = ((x - centerX) / centerX) * 4.5;
+      card.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-4px)`;
+    }
+
+    function resetTilt(card) {
+      card.style.transform = '';
+    }
+
+    // =========================================================================
+    // 5. VOICE SYNTHESIS (BRITISH JARVIS IN EN-GB + NATURAL BRAZILIAN PT-BR)
+    // =========================================================================
+    let availableVoices = [];
+
+    function loadVoices() {
+      if ('speechSynthesis' in window) {
+        availableVoices = window.speechSynthesis.getVoices();
+      }
+    }
+
+    loadVoices();
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    // Unlock speechSynthesis synchronously on the very first user tap (iOS Safari & Android Chrome)
+    function unlockMobileAudio() {
+      if (audioUnlocked || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.resume();
+        const primer = new SpeechSynthesisUtterance('');
+        primer.volume = 0;
+        primer.rate = 1;
+        window._jarvisPrimer = primer;
+        window.speechSynthesis.speak(primer);
+        audioUnlocked = true;
+      } catch (e) {
+        // Ignore if browser restricts empty primer; fallback button handles blocked playback
+      }
+    }
+
+    function showTapToHearButton(text, lang) {
+      lastBlockedSpeech = { text, lang };
+      const btn = document.getElementById('tapToHearBtn');
+      const lbl = document.getElementById('tapToHearLabel');
+      if (lbl) {
+        lbl.textContent = (lang || currentLang) === 'en-GB' ? 'Tap to hear' : 'Toque para ouvir';
+      }
+      if (btn) {
+        btn.classList.remove('hidden');
+        btn.classList.add('inline-flex');
+      }
+    }
+
+    function hideTapToHearButton() {
+      const btn = document.getElementById('tapToHearBtn');
+      if (btn) {
+        btn.classList.add('hidden');
+        btn.classList.remove('inline-flex');
+      }
+    }
+
+    function replayBlockedSpeech() {
+      unlockMobileAudio();
+      if (lastBlockedSpeech) {
+        hideTapToHearButton();
+        speakJarvis(lastBlockedSpeech.text, lastBlockedSpeech.lang, true);
+      }
+    }
+
+    function pickBestVoice(lang) {
+      if (!availableVoices.length) loadVoices();
+      if (lang === 'en-GB') {
+        // Prioritize classic British male Jarvis-like voices
+        return (
+          availableVoices.find(v => /Google UK English Male/i.test(v.name)) ||
+          availableVoices.find(v => /Daniel|Arthur|Oliver|George|Ryan/i.test(v.name) && /en-GB|en_GB/i.test(v.lang)) ||
+          availableVoices.find(v => /en-GB|en_GB/i.test(v.lang)) ||
+          availableVoices.find(v => /en/i.test(v.lang)) ||
+          null
+        );
+      } else {
+        // Prioritize Brazilian Portuguese voice
+        return (
+          availableVoices.find(v => /Google português do Brasil/i.test(v.name)) ||
+          availableVoices.find(v => /Luciana|Daniel|Felipe|Francisca|Antonio/i.test(v.name) && /pt-BR|pt_BR/i.test(v.lang)) ||
+          availableVoices.find(v => /pt-BR|pt_BR/i.test(v.lang)) ||
+          availableVoices.find(v => /pt/i.test(v.lang)) ||
+          null
+        );
+      }
+    }
+
+    function scheduleConversationFollowUp() {
+      clearTimeout(convRestartTimer);
+      if (!conversationMode || isSpeaking || isListening) return;
+      convRestartTimer = setTimeout(() => {
+        if (conversationMode && !isSpeaking && !isListening) {
+          startSpeechRecognitionSession();
+        }
+      }, 350);
+    }
+
+    function speakJarvis(text, forceLang = null, fromUserTap = false) {
+      const cleanText = text.replace(/[*#_`]/g, '').trim();
+      document.getElementById('jarvisTranscript').textContent = cleanText;
+      hideTapToHearButton();
+
+      // Never listen while Jarvis is speaking
+      if (isListening) {
+        stopListening(true);
+      }
+
+      const langToUse = forceLang || currentLang;
+
+      if (!voiceEnabled || !('speechSynthesis' in window)) {
+        isSpeaking = false;
+        setOrbState('idle', langToUse === 'en-GB' ? 'STANDBY • READY' : 'EM ESPERA • PRONTO');
+        scheduleConversationFollowUp();
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      clearInterval(speechSimInterval);
+      clearInterval(speechKeepAliveInterval);
+      clearTimeout(speechStartWatchdog);
+
+      const utterance = new SpeechSynthesisUtterance(cleanText);
+      // Keep global reference to prevent mobile browser garbage collection mid-speech
+      window._jarvisUtterance = utterance;
+
+      const chosenVoice = pickBestVoice(langToUse);
+      if (chosenVoice) {
+        utterance.voice = chosenVoice;
+      }
+      utterance.lang = langToUse;
+
+      if (langToUse === 'en-GB') {
+        utterance.pitch = 0.93; // Slightly deeper, composed British tone
+        utterance.rate = 1.02;
+      } else {
+        utterance.pitch = 0.98;
+        utterance.rate = 1.04;
+      }
+
+      let hasStarted = false;
+
+      const cleanupSpeechTimers = () => {
+        clearInterval(speechSimInterval);
+        clearInterval(speechKeepAliveInterval);
+        clearTimeout(speechStartWatchdog);
+        isSpeaking = false;
+        audioAmplitude = 0;
+      };
+
+      utterance.onstart = () => {
+        hasStarted = true;
+        isSpeaking = true;
+        clearTimeout(speechStartWatchdog);
+        hideTapToHearButton();
+        setOrbState('speaking', langToUse === 'en-GB' ? 'JARVIS SPEAKING...' : 'JARVIS A FALAR...');
+
+        // Modulate orb amplitude rhythmically while speaking
+        speechSimInterval = setInterval(() => {
+          audioAmplitude = 0.25 + Math.random() * 0.65;
+        }, 110);
+
+        // Mobile Chrome/Safari keep-alive so long replies do not pause silently
+        speechKeepAliveInterval = setInterval(() => {
+          if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+            window.speechSynthesis.resume();
+          }
+        }, 3000);
+      };
+
+      utterance.onboundary = () => {
+        audioAmplitude = 0.55 + Math.random() * 0.45;
+      };
+
+      utterance.onend = () => {
+        cleanupSpeechTimers();
+        setOrbState('idle', langToUse === 'en-GB' ? 'STANDBY • READY' : 'EM ESPERA • PRONTO');
+        scheduleConversationFollowUp();
+      };
+
+      utterance.onerror = (ev) => {
+        cleanupSpeechTimers();
+        setOrbState('idle', langToUse === 'en-GB' ? 'STANDBY • READY' : 'EM ESPERA • PRONTO');
+        const errCode = ev && ev.error ? ev.error : '';
+        if (errCode !== 'canceled') {
+          showTapToHearButton(cleanText, langToUse);
+        }
+      };
+
+      try {
+        window.speechSynthesis.resume();
+        window.speechSynthesis.speak(utterance);
+
+        // Watchdog: if mobile browser silently blocks delayed async TTS without firing onerror
+        if (!fromUserTap) {
+          speechStartWatchdog = setTimeout(() => {
+            if (!hasStarted && !window.speechSynthesis.speaking) {
+              cleanupSpeechTimers();
+              setOrbState('idle', langToUse === 'en-GB' ? 'STANDBY • READY' : 'EM ESPERA • PRONTO');
+              showTapToHearButton(cleanText, langToUse);
+            }
+          }, 1200);
+        }
+      } catch (e) {
+        cleanupSpeechTimers();
+        showTapToHearButton(cleanText, langToUse);
+      }
+    }
+
+    function toggleVoiceOutput() {
+      voiceEnabled = !voiceEnabled;
+      localStorage.setItem('jarvis_voice_enabled', voiceEnabled);
+      document.getElementById('iconSpeakerOn').classList.toggle('hidden', !voiceEnabled);
+      document.getElementById('iconSpeakerOff').classList.toggle('hidden', voiceEnabled);
+      if (!voiceEnabled && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        clearInterval(speechSimInterval);
+        clearInterval(speechKeepAliveInterval);
+        clearTimeout(speechStartWatchdog);
+        isSpeaking = false;
+        hideTapToHearButton();
+        setOrbState('idle', currentLang === 'en-GB' ? 'MUTED • READY' : 'SILENCIADO • PRONTO');
+      }
+      showToast(voiceEnabled ? 'Voz do Jarvis ativada' : 'Voz do Jarvis silenciada');
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem('jarvis_lang', lang);
+      const btn = document.getElementById('langToggleBtn');
+      const input = document.getElementById('commandInput');
+      if (lang === 'en-GB') {
+        btn.textContent = 'EN-GB • British';
+        input.placeholder = 'Speak or type a command for Jarvis...';
+        setOrbState('idle', 'STANDBY • READY');
+      } else {
+        btn.textContent = 'PT-BR • Voz BR';
+        input.placeholder = 'Escreva ou fale um comando para o Jarvis...';
+        setOrbState('idle', 'EM ESPERA • PRONTO');
+      }
+      updateClock();
+    }
+
+    function toggleLanguage() {
+      setLanguage(currentLang === 'pt-BR' ? 'en-GB' : 'pt-BR');
+      const msg = currentLang === 'en-GB'
+        ? 'Voice switched to British English. At your service, Sir.'
+        : 'Idioma alternado para Português do Brasil. Às suas ordens.';
+      speakJarvis(msg, currentLang, true);
+    }
+
+    function testJarvisVoice() {
+      const sample = currentLang === 'en-GB'
+        ? 'Systems online, Sir. All operational branches are synchronized and ready for your directive.'
+        : 'Sistemas operacionais. Todas as frentes de negócio e da faculdade estão sincronizadas.';
+      speakJarvis(sample, currentLang, true);
+    }
+
+    // =========================================================================
+    // 6. MICROPHONE PERMISSIONS, CLEAN TRACK RELEASE & CONVERSATION MODE
+    // =========================================================================
+    function stopAllMicTracks() {
+      if (micStream) {
+        try {
+          micStream.getTracks().forEach(track => track.stop());
+        } catch (e) {}
+        micStream = null;
+      }
+      analyserNode = null;
+      micDataArray = null;
+    }
+
+    function formatMicFixSteps(errorCode) {
+      const isEn = currentLang === 'en-GB';
+      if (errorCode === 'not-allowed' || errorCode === 'service-not-allowed') {
+        return isEn
+          ? 'Microphone blocked. How to fix: 1) Tap the lock/settings icon in your browser address bar. 2) Set Microphone to "Allow". 3) Reload the page and tap the mic again.'
+          : 'Microfone bloqueado. Como resolver: 1) Toque no ícone de cadeado/definições na barra de endereço. 2) Altere Microfone para "Permitir". 3) Recarregue a página e tente novamente.';
+      }
+      if (errorCode === 'audio-capture') {
+        return isEn
+          ? 'No microphone detected or busy. How to fix: 1) Close any call/recording app using the mic. 2) Check Bluetooth/headset connection. 3) Tap the mic button again.'
+          : 'Nenhum microfone disponível ou em uso. Como resolver: 1) Feche chamadas ou apps que estejam a usar o microfone. 2) Verifique fones Bluetooth. 3) Toque no microfone novamente.';
+      }
+      if (errorCode === 'network') {
+        return isEn
+          ? 'Speech recognition network error. How to fix: 1) Check your Wi-Fi or mobile data connection. 2) Ensure Google speech services are reachable, or type your command below.'
+          : 'Falha de rede no reconhecimento de voz. Como resolver: 1) Verifique a sua ligação Wi-Fi ou dados móveis. 2) Tente novamente ou escreva o comando abaixo.';
+      }
+      if (errorCode === 'no-speech') {
+        return isEn
+          ? 'No speech detected. How to fix: 1) Tap the mic and speak clearly within 1–2 seconds. 2) Move closer to the device microphone and reduce background noise.'
+          : 'Nenhuma fala detetada. Como resolver: 1) Toque no microfone e fale logo após o sinal. 2) Aproxime-se do microfone do telemóvel e reduza ruído de fundo.';
+      }
+      if (errorCode === 'unsupported') {
+        return isEn
+          ? 'Speech recognition is not supported in this browser. How to fix: 1) Open this page in Google Chrome, Edge, or Safari. 2) Or use the text input bar below.'
+          : 'Reconhecimento de voz não suportado neste navegador. Como resolver: 1) Abra esta página no Google Chrome, Safari ou Edge. 2) Ou use a barra de texto abaixo.';
+      }
+      return isEn
+        ? `Microphone issue (${errorCode}). How to fix: 1) Check browser mic permissions. 2) Reload the page or use the text command bar.`
+        : `Erro de microfone (${errorCode}). Como resolver: 1) Verifique as permissões de microfone do navegador. 2) Recarregue a página ou use a barra de texto.`;
+    }
+
+    function showMicHelperBanner(message) {
+      const banner = document.getElementById('micPermissionBanner');
+      const msg = document.getElementById('micPermissionMsg');
+      msg.textContent = message;
+      banner.classList.remove('hidden');
+    }
+
+    function hideMicHelperBanner() {
+      document.getElementById('micPermissionBanner').classList.add('hidden');
+    }
+
+    async function requestMicPermissionExplicit() {
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showMicHelperBanner(formatMicFixSteps('unsupported'));
+          return false;
+        }
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        // Immediately stop all tracks so the hardware mic is free for SpeechRecognition on mobile
+        stream.getTracks().forEach(track => track.stop());
+        hideMicHelperBanner();
+        showToast(currentLang === 'en-GB' ? 'Microphone permission verified.' : 'Permissão de microfone verificada.');
+        return true;
+      } catch (err) {
+        const code = err && err.name === 'NotFoundError' ? 'audio-capture' : 'not-allowed';
+        showMicHelperBanner(formatMicFixSteps(code));
+        return false;
+      }
+    }
+
+    function updateConversationModeUI() {
+      const btn = document.getElementById('convModeBtn');
+      const dot = document.getElementById('convModeDot');
+      const label = document.getElementById('convModeLabel');
+      if (!btn || !dot || !label) return;
+
+      if (conversationMode) {
+        btn.classList.remove('bg-slate-950/70', 'border-sky-400/20', 'text-sky-300/80');
+        btn.classList.add('bg-sky-500/25', 'border-sky-300/60', 'text-sky-100', 'shadow-[0_0_14px_rgba(56,189,248,0.28)]');
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-sky-300 animate-ping';
+        label.textContent = 'Conv: ON';
+      } else {
+        btn.classList.add('bg-slate-950/70', 'border-sky-400/20', 'text-sky-300/80');
+        btn.classList.remove('bg-sky-500/25', 'border-sky-300/60', 'text-sky-100', 'shadow-[0_0_14px_rgba(56,189,248,0.28)]');
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-sky-400/40';
+        label.textContent = 'Conv: OFF';
+      }
+    }
+
+    function setConversationMode(enabled, reasonMsg = null) {
+      conversationMode = enabled;
+      silentAttempts = 0;
+      clearTimeout(convRestartTimer);
+      updateConversationModeUI();
+
+      if (!enabled) {
+        if (isListening) {
+          stopListening(true);
+        }
+        if (reasonMsg) {
+          showToast(reasonMsg);
+        }
+      } else {
+        showToast(currentLang === 'en-GB'
+          ? 'Conversation Mode ON — I will keep listening after each reply.'
+          : 'Modo Conversa ATIVO — voltarei a ouvir após cada resposta.');
+        if (!isSpeaking && !isListening) {
+          startSpeechRecognitionSession();
+        }
+      }
+    }
+
+    function toggleConversationMode() {
+      if (conversationMode) {
+        setConversationMode(false, currentLang === 'en-GB'
+          ? 'Conversation Mode turned OFF.'
+          : 'Modo Conversa desativado.');
+      } else {
+        setConversationMode(true);
+      }
+    }
+
+    async function toggleMicrophone() {
+      // Second tap stops listening and exits Conversation Mode if active
+      if (isListening || conversationMode) {
+        if (conversationMode) {
+          setConversationMode(false, currentLang === 'en-GB'
+            ? 'Listening & Conversation Mode stopped.'
+            : 'Escuta e Modo Conversa interrompidos.');
+        } else {
+          stopListening(true);
+        }
+        return;
+      }
+
+      await startSpeechRecognitionSession();
+    }
+
+    async function startSpeechRecognitionSession() {
+      // Never listen while Jarvis is speaking
+      if (isSpeaking) return;
+
+      // Ensure any stray getUserMedia tracks are released before SpeechRecognition starts on mobile
+      stopAllMicTracks();
+
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        showMicHelperBanner(formatMicFixSteps('unsupported'));
+        if (conversationMode) setConversationMode(false);
+        document.getElementById('commandInput').focus();
+        return;
+      }
+
+      if (recognition) {
+        try { recognition.abort(); } catch (e) {}
+        recognition = null;
+      }
+
+      const rec = new SpeechRecognition();
+      recognition = rec;
+      rec.lang = currentLang;
+      rec.interimResults = true;
+      rec.continuous = false;
+      rec.maxAlternatives = 1;
+
+      let recognizedFinalText = '';
+      let hadError = false;
+
+      rec.onstart = () => {
+        isListening = true;
+        hideMicHelperBanner();
+        document.getElementById('micBtn').classList.add('mic-pulse', 'bg-sky-500/40', 'border-sky-300');
+        setOrbState('listening', currentLang === 'en-GB' ? 'LISTENING...' : 'A OUVIR...');
+      };
+
+      rec.onresult = (event) => {
+        let finalTranscript = '';
+        let interimTranscript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          if (event.results[i].isFinal) {
+            finalTranscript += event.results[i][0].transcript;
+          } else {
+            interimTranscript += event.results[i][0].transcript;
+          }
+        }
+        const heardEl = document.getElementById('userHeardText');
+        heardEl.classList.remove('hidden');
+        heardEl.textContent = `Você: "${finalTranscript || interimTranscript}"`;
+
+        if (finalTranscript.trim()) {
+          recognizedFinalText = finalTranscript.trim();
+          silentAttempts = 0; // Reset silent counter whenever speech is recognized
+          stopListening(true);
+          processUserCommand(recognizedFinalText);
+        }
+      };
+
+      rec.onerror = (event) => {
+        hadError = true;
+        const errCode = event && event.error ? event.error : 'unknown';
+
+        if (errCode === 'aborted') {
+          return;
+        }
+
+        stopListening(true);
+
+        if (errCode === 'no-speech') {
+          silentAttempts++;
+          if (conversationMode) {
+            if (silentAttempts >= 2) {
+              setConversationMode(false, currentLang === 'en-GB'
+                ? 'Conversation Mode stopped after 2 silent attempts.'
+                : 'Modo Conversa desativado após 2 tentativas sem fala.');
+            } else {
+              scheduleConversationFollowUp();
+            }
+          } else {
+            showMicHelperBanner(formatMicFixSteps('no-speech'));
+          }
+          return;
+        }
+
+        // Fatal permission/hardware/network error: turn off Conversation Mode and show clear steps
+        if (conversationMode) {
+          setConversationMode(false);
+        }
+        showMicHelperBanner(formatMicFixSteps(errCode));
+      };
+
+      rec.onend = () => {
+        stopAllMicTracks();
+        const wasListening = isListening;
+        isListening = false;
+        document.getElementById('micBtn').classList.remove('mic-pulse', 'bg-sky-500/40', 'border-sky-300');
+
+        if (!recognizedFinalText && !hadError && wasListening) {
+          // Ended cleanly with empty transcript
+          silentAttempts++;
+          if (conversationMode) {
+            if (silentAttempts >= 2) {
+              setConversationMode(false, currentLang === 'en-GB'
+                ? 'Conversation Mode stopped after 2 silent attempts.'
+                : 'Modo Conversa desativado após 2 tentativas sem fala.');
+            } else {
+              setOrbState('idle', currentLang === 'en-GB' ? 'STANDBY • READY' : 'EM ESPERA • PRONTO');
+              scheduleConversationFollowUp();
+            }
+            return;
+          }
+        }
+
+        if (!recognizedFinalText && orbMode === 'listening') {
+          setOrbState('idle', currentLang === 'en-GB' ? 'STANDBY • READY' : 'EM ESPERA • PRONTO');
+        }
+      };
+
+      try {
+        rec.start();
+      } catch (e) {
+        stopListening(true);
+        if (conversationMode) setConversationMode(false);
+        showMicHelperBanner(formatMicFixSteps('audio-capture'));
+      }
+    }
+
+    function stopListening(abortSession = false) {
+      isListening = false;
+      clearTimeout(convRestartTimer);
+      stopAllMicTracks();
+      document.getElementById('micBtn').classList.remove('mic-pulse', 'bg-sky-500/40', 'border-sky-300');
+      if (recognition) {
+        try {
+          if (abortSession) recognition.abort();
+          else recognition.stop();
+        } catch (e) {}
+        recognition = null;
+      }
+      if (orbMode === 'listening') {
+        setOrbState('idle', currentLang === 'en-GB' ? 'STANDBY • READY' : 'EM ESPERA • PRONTO');
+      }
+    }
+
+    // =========================================================================
+    // 7. JARVIS INTELLIGENCE CORE (GEMINI 3.8 FLASH + EXPLICIT ERROR SURFACING)
+    // =========================================================================
+    function showJarvisError(message) {
+      const errBox = document.getElementById('jarvisErrorBox');
+      if (errBox) {
+        errBox.textContent = message;
+        errBox.classList.remove('hidden');
+      }
+      setOrbState('idle', currentLang === 'en-GB' ? 'ERROR • CHECK STATUS' : 'ERRO • VERIFICAR');
+    }
+
+    function clearJarvisError() {
+      const errBox = document.getElementById('jarvisErrorBox');
+      if (errBox) {
+        errBox.textContent = '';
+        errBox.classList.add('hidden');
+      }
+    }
+
+    function classifyGeminiFailure(httpStatus, apiErrorObj, rawErr, lang) {
+      const isEn = lang === 'en-GB';
+      const statusText = (apiErrorObj && apiErrorObj.status ? String(apiErrorObj.status) : '').toUpperCase();
+      const rawMessage = (apiErrorObj && apiErrorObj.message ? String(apiErrorObj.message) : (rawErr && rawErr.message ? String(rawErr.message) : '')).trim();
+
+      if (!navigator.onLine || (rawErr instanceof TypeError && /fetch|network|failed/i.test(rawMessage))) {
+        return isEn
+          ? 'No internet connection: Unable to reach Google Gemini servers. Check your Wi-Fi or mobile data and try again.'
+          : 'Sem ligação à internet: Não foi possível contactar os servidores do Google Gemini. Verifique o seu Wi-Fi ou dados móveis e tente novamente.';
+      }
+
+      if (httpStatus === 401 || httpStatus === 403 || statusText === 'UNAUTHENTICATED' || statusText === 'PERMISSION_DENIED' || /API_KEY_INVALID|API key not valid|invalid api key/i.test(rawMessage)) {
+        return isEn
+          ? `Invalid or unauthorized API key (HTTP ${httpStatus || 400}): Open Settings (gear icon) and verify your Gemini API key.`
+          : `Chave API inválida ou sem permissão (HTTP ${httpStatus || 400}): Abra as Configurações (engrenagem) e verifique a sua Gemini API Key.`;
+      }
+
+      if (httpStatus === 429 || statusText === 'RESOURCE_EXHAUSTED' || /quota|rate limit/i.test(rawMessage)) {
+        return isEn
+          ? 'Quota or rate limit exceeded (HTTP 429): Your Gemini API key reached its request limit. Wait a moment or check your Google AI Studio billing/quota.'
+          : 'Quota ou limite de pedidos excedido (HTTP 429): A sua chave Gemini atingiu o limite. Aguarde um instante ou verifique a sua quota no Google AI Studio.';
+      }
+
+      if (httpStatus === 404 || statusText === 'NOT_FOUND' || /not found|is not supported for generateContent/i.test(rawMessage)) {
+        return isEn
+          ? 'Unknown or unavailable model (HTTP 404): Model "gemini-3.8-flash" was not found or is not enabled for your API key.'
+          : 'Modelo desconhecido ou indisponível (HTTP 404): O modelo "gemini-3.8-flash" não foi encontrado ou não está disponível para esta chave API.';
+      }
+
+      if (httpStatus === 400) {
+        return isEn
+          ? `Bad request (HTTP 400): ${rawMessage || 'Check your API key and request configuration.'}`
+          : `Pedido inválido (HTTP 400): ${rawMessage || 'Verifique a sua API Key e a configuração do pedido.'}`;
+      }
+
+      return isEn
+        ? `Gemini API error${httpStatus ? ` (HTTP ${httpStatus})` : ''}: ${rawMessage || 'Unexpected server error.'}`
+        : `Erro na API Gemini${httpStatus ? ` (HTTP ${httpStatus})` : ''}: ${rawMessage || 'Erro inesperado do servidor.'}`;
+    }
+
+    function handleTextCommand(e) {
+      e.preventDefault();
+      const input = document.getElementById('commandInput');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+
+      const heardEl = document.getElementById('userHeardText');
+      heardEl.classList.remove('hidden');
+      heardEl.textContent = `Você: "${text}"`;
+
+      processUserCommand(text);
+    }
+
+    function detectLanguageFromText(text) {
+      // Auto-detect if user typed/spoke clearly in English while in PT mode or vice-versa
+      const englishHints = /\b(hello|jarvis|what|how|add|task|summary|today|please|schedule|cash|project|exam|status|help|briefing)\b/i;
+      const portugueseHints = /\b(olá|oi|tarefa|adicionar|resumo|hoje|caixa|projeto|faculdade|prova|como|qual|preciso|fazer)\b/i;
+      if (englishHints.test(text) && !portugueseHints.test(text)) return 'en-GB';
+      if (portugueseHints.test(text) && !englishHints.test(text)) return 'pt-BR';
+      return currentLang;
+    }
+
+    function tryLocalInstantCommands(text, replyLang) {
+      // Allows instant task addition for explicit "add task:" syntax
+      const addTaskMatch = text.match(/^(?:adiciona(?:r)?\s+tarefa|nova\s+tarefa|add\s+task)[:\-\s]+(.+)/i);
+      if (addTaskMatch && addTaskMatch[1]) {
+        const newTitle = addTaskMatch[1].trim();
+        appState.tasks.unshift({
+          id: 't' + Date.now(),
+          title: newTitle,
+          domain: 'Geral',
+          time: 'Hoje',
+          done: false
+        });
+        saveState();
+        return replyLang === 'en-GB'
+          ? `Done, Sir. I've added "${newTitle}" directly to your execution list for today.`
+          : `Feito. Adicionei "${newTitle}" diretamente à sua lista de execução de hoje.`;
+      }
+      return null;
+    }
+
+    function buildSystemContextPrompt(replyLang) {
+      const pendingTasks = appState.tasks.filter(t => !t.done);
+      const doneTasks = appState.tasks.filter(t => t.done);
+      const netCash = appState.ecommerce.revenue - appState.ecommerce.expenses;
+
+      const persona = replyLang === 'en-GB'
+        ? `You are JARVIS, a composed, sharp, slightly witty British Executive Chief of Staff and Operations Assistant. Speak concisely (2 to 4 crisp sentences max so it sounds natural when spoken aloud). Address the user respectfully as "Sir" occasionally.`
+        : `Você é o JARVIS, um Chefe de Gabinete e Assistente Executivo firme, motivador, direto ao ponto e estrategista. Fale de forma concisa (2 a 4 frases diretas para soar natural em voz alta). Não seja robótico.`;
+
+      return `${persona}
+
+CONTEXTO REAL DO UTILIZADOR:
+- É estudante universitário (Construção Civil / Engenharia, com provas críticas que não pode reprovar) E empreendedor solo com 2 negócios ativos:
+  1) E-Commerce (motor de liquidez/caixa rápido; precisa responder leads de anúncios e gerir stock).
+  2) Projetos de Arquitetura / Imobiliário Comercial no ArchiCAD (foco em edifícios comerciais geradores de receita e construção de portfólio).
+- Maior dor: odeia perder tempo a planear; precisa que você lhe diga exatamente o que executar hoje, cobrando foco e motivando como um sócio/secretário executivo.
+
+ESTADO ATUAL DO PAINEL:
+- Tarefas Pendentes Hoje (${pendingTasks.length}): ${pendingTasks.map(t => `[${t.domain}] ${t.title} (${t.time})`).join('; ') || 'Nenhuma'}
+- Tarefas Concluídas Hoje (${doneTasks.length}): ${doneTasks.map(t => t.title).join('; ') || 'Nenhuma'}
+- E-Commerce: Receita ${appState.ecommerce.revenue} MT | Despesas ${appState.ecommerce.expenses} MT | Caixa Líquido ${netCash} MT | Leads Ads por responder: ${appState.ecommerce.pendingLeads}.
+- Projetos ArchiCAD Ativos: ${appState.projects.map(p => `${p.name} (${p.stage} - ${p.progress}%)`).join('; ') || 'Nenhum'}
+- Faculdade & Provas: ${appState.academic.map(a => `${a.subject}: ${a.task} (${a.date})`).join('; ') || 'Nenhuma'}
+
+INSTRUÇÕES DE AÇÃO:
+- Se o utilizador pedir para adicionar uma tarefa, inclua no final da sua resposta a tag exata: [[ADD_TASK: título da tarefa | domínio]] (ex: [[ADD_TASK: Responder 5 leads | E-Commerce]]).
+- Se pedir o briefing ou resumo do dia, dê um diagnóstico claro: o que já foi feito, o que falta executar agora e um empurrão motivacional firme para equilibrar negócios e provas.`;
+    }
+
+    async function processUserCommand(userText) {
+      clearJarvisError();
+      const replyLang = detectLanguageFromText(userText);
+      if (replyLang !== currentLang) {
+        setLanguage(replyLang);
+      }
+
+      // Check instant local task command
+      const instantReply = tryLocalInstantCommands(userText, replyLang);
+      if (instantReply) {
+        speakJarvis(instantReply, replyLang);
+        return;
+      }
+
+      // Require API key explicitly — never fabricate a canned fallback reply as if Gemini answered
+      const apiKeyToUse = geminiApiKey.trim();
+      if (!apiKeyToUse) {
+        const missingMsg = replyLang === 'en-GB'
+          ? 'Missing API key: Open Settings (gear icon at the top right) and paste your Google Gemini API key to connect.'
+          : 'Chave API em falta: Abra as Configurações (ícone de engrenagem no topo direito) e cole a sua Google Gemini API Key para conectar.';
+        showJarvisError(missingMsg);
+        if (conversationMode) setConversationMode(false);
+        return;
+      }
+
+      if (!navigator.onLine) {
+        const offlineMsg = classifyGeminiFailure(0, null, new TypeError('Failed to fetch'), replyLang);
+        showJarvisError(offlineMsg);
+        if (conversationMode) setConversationMode(false);
+        return;
+      }
+
+      setOrbState('thinking', replyLang === 'en-GB' ? 'PROCESSING...' : 'A PROCESSAR...');
+
+      const modelName = 'gemini-3.8-flash';
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKeyToUse)}`;
+
+      const nextHistory = [
+        ...conversationHistory,
+        {
+          role: 'user',
+          parts: [{ text: userText }]
+        }
+      ].slice(-8);
+
+      const payload = {
+        systemInstruction: {
+          parts: [{ text: buildSystemContextPrompt(replyLang) }]
+        },
+        contents: nextHistory,
+        generationConfig: {
+          maxOutputTokens: 2048,
+          thinkingConfig: {
+            thinkingLevel: 'low'
+          }
+        }
+      };
+
+      let httpStatus = 0;
+      let apiErrorObj = null;
+
+      try {
+        const response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        httpStatus = response.status;
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+          apiErrorObj = data && data.error ? data.error : { message: `HTTP ${response.status}` };
+          throw new Error(apiErrorObj.message || `HTTP ${response.status}`);
+        }
+
+        // Join all non-thought text parts from the Gemini response
+        const parts = data?.candidates?.[0]?.content?.parts || [];
+        let replyText = parts
+          .filter(part => !part.thought && typeof part.text === 'string')
+          .map(part => part.text)
+          .join('')
+          .trim();
+
+        if (!replyText) {
+          const finishReason = data?.candidates?.[0]?.finishReason || 'EMPTY_RESPONSE';
+          throw new Error(`Empty response from Gemini (${finishReason})`);
+        }
+
+        // Parse optional structured task action tag from Jarvis
+        const taskTagMatch = replyText.match(/\[\[ADD_TASK:\s*([^|\]]+)(?:\|\s*([^\]]+))?\]\]/i);
+        if (taskTagMatch) {
+          const title = taskTagMatch[1].trim();
+          const domain = (taskTagMatch[2] || 'Execução').trim();
+          appState.tasks.unshift({
+            id: 't' + Date.now(),
+            title,
+            domain,
+            time: 'Hoje',
+            done: false
+          });
+          saveState();
+          replyText = replyText.replace(taskTagMatch[0], '').trim();
+        }
+
+        conversationHistory = [
+          ...nextHistory,
+          {
+            role: 'model',
+            parts: [{ text: replyText }]
+          }
+        ].slice(-8);
+
+        speakJarvis(replyText, replyLang);
+
+      } catch (err) {
+        const exactErrorMsg = classifyGeminiFailure(httpStatus, apiErrorObj, err, replyLang);
+        showJarvisError(exactErrorMsg);
+        if (conversationMode) {
+          setConversationMode(false);
+        }
+      }
+    }
+
+    function speakJarvis(text, forceLang = null) {
+      const cleanText = text.replace(/[*#_`]/g, '').trim();
+      document.getElementById('jarvisTranscript').textContent = cleanText;
+
+      if (!voiceEnabled || !('speechSynthesis' in window)) {
+        setOrbState('idle', currentLang === 'en-GB' ? 'STANDBY • READY' : 'EM ESPERA • PRONTO');
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      clearInterval(speechSimInterval);
+
+      const langToUse = forceLang || currentLang;
+      const utterance = new SpeechSynthesisUtterance(cleanText);
+      const chosenVoice = pickBestVoice(langToUse);
+
+      if (chosenVoice) {
+        utterance.voice = chosenVoice;
+      }
+      utterance.lang = langToUse;
+
+      if (langToUse === 'en-GB') {
+        utterance.pitch = 0.93; // Slightly deeper, composed British tone
+        utterance.rate = 1.02;
+      } else {
+        utterance.pitch = 0.98;
+        utterance.rate = 1.04;
+      }
+
+      utterance.onstart = () => {
+        setOrbState('speaking', langToUse === 'en-GB' ? 'JARVIS SPEAKING...' : 'JARVIS A FALAR...');
+        // Modulate orb amplitude rhythmically while speaking
+        speechSimInterval = setInterval(() => {
+          audioAmplitude = 0.25 + Math.random() * 0.65;
+        }, 110);
+      };
+
+      utterance.onboundary = () => {
+        audioAmplitude = 0.55 + Math.random() * 0.45;
+      };
+
+      utterance.onend = () => {
+        clearInterval(speechSimInterval);
+        audioAmplitude = 0;
+        setOrbState('idle', currentLang === 'en-GB' ? 'STANDBY • READY' : 'EM ESPERA • PRONTO');
+      };
+
+      utterance.onerror = () => {
+        clearInterval(speechSimInterval);
+        audioAmplitude = 0;
+        setOrbState('idle', currentLang === 'en-GB' ? 'STANDBY • READY' : 'EM ESPERA • PRONTO');
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function toggleVoiceOutput() {
+      voiceEnabled = !voiceEnabled;
+      localStorage.setItem('jarvis_voice_enabled', voiceEnabled);
+      document.getElementById('iconSpeakerOn').classList.toggle('hidden', !voiceEnabled);
+      document.getElementById('iconSpeakerOff').classList.toggle('hidden', voiceEnabled);
+      if (!voiceEnabled && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        clearInterval(speechSimInterval);
+        setOrbState('idle', currentLang === 'en-GB' ? 'MUTED • READY' : 'SILENCIADO • PRONTO');
+      }
+      showToast(voiceEnabled ? 'Voz do Jarvis ativada' : 'Voz do Jarvis silenciada');
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem('jarvis_lang', lang);
+      const btn = document.getElementById('langToggleBtn');
+      const input = document.getElementById('commandInput');
+      if (lang === 'en-GB') {
+        btn.textContent = 'EN-GB • British';
+        input.placeholder = 'Speak or type a command for Jarvis...';
+        setOrbState('idle', 'STANDBY • READY');
+      } else {
+        btn.textContent = 'PT-BR • Voz BR';
+        input.placeholder = 'Escreva ou fale um comando para o Jarvis...';
+        setOrbState('idle', 'EM ESPERA • PRONTO');
+      }
+      updateClock();
+    }
+
+    function toggleLanguage() {
+      setLanguage(currentLang === 'pt-BR' ? 'en-GB' : 'pt-BR');
+      const msg = currentLang === 'en-GB'
+        ? 'Voice switched to British English. At your service, Sir.'
+        : 'Idioma alternado para Português do Brasil. Às suas ordens.';
+      speakJarvis(msg, currentLang);
+    }
+
+    function testJarvisVoice() {
+      const sample = currentLang === 'en-GB'
+        ? 'Systems online, Sir. All operational branches are synchronized and ready for your directive.'
+        : 'Sistemas operacionais. Todas as frentes de negócio e da faculdade estão sincronizadas.';
+      speakJarvis(sample, currentLang);
+    }
+
+    // =========================================================================
+    // 10. SETTINGS MODAL, API KEY VERIFICATION & ZERO-OUT SAMPLE DATA
+    // =========================================================================
+    let apiKeyVerified = false;
+
+    function openSettingsModal() {
+      const modal = document.getElementById('settingsModal');
+      document.getElementById('geminiApiKeyInput').value = geminiApiKey;
+      renderApiKeyBadgeState(
+        geminiApiKey
+          ? (apiKeyVerified ? 'connected' : 'unverified')
+          : 'not_configured'
+      );
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById('settingsModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function saveApiKey() {
+      geminiApiKey = document.getElementById('geminiApiKeyInput').value.trim();
+      localStorage.setItem('jarvis_gemini_api_key', geminiApiKey);
+      apiKeyVerified = false;
+      await updateApiKeyUIStatus();
+    }
+
+    function renderApiKeyBadgeState(state, detailMsg = '') {
+      const statusMsg = document.getElementById('apiKeyStatusMsg');
+      const indicator = document.getElementById('apiKeyIndicator');
+      const connText = document.getElementById('connectionText');
+      const connDot = document.getElementById('connectionDot');
+
+      if (state === 'not_configured') {
+        apiKeyVerified = false;
+        if (statusMsg) statusMsg.textContent = 'NOT CONFIGURED — Insira a sua Google Gemini API Key acima.';
+        if (indicator) indicator.classList.add('hidden');
+        if (connText) connText.textContent = 'NOT CONFIGURED';
+        if (connDot) connDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+      } else if (state === 'testing') {
+        if (statusMsg) statusMsg.textContent = 'TESTING... A verificar chave com gemini-3.8-flash...';
+        if (indicator) indicator.classList.add('hidden');
+        if (connText) connText.textContent = 'TESTING...';
+        if (connDot) connDot.className = 'w-1.5 h-1.5 rounded-full bg-sky-300 animate-ping';
+      } else if (state === 'connected') {
+        apiKeyVerified = true;
+        if (statusMsg) statusMsg.textContent = '✓ CONNECTED — Chave verificada com sucesso em gemini-3.8-flash.';
+        if (indicator) indicator.classList.remove('hidden');
+        if (connText) connText.textContent = 'CONNECTED';
+        if (connDot) connDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
+      } else if (state === 'invalid') {
+        apiKeyVerified = false;
+        if (statusMsg) statusMsg.textContent = `✕ INVALID KEY — ${detailMsg || 'Chave API rejeitada pelo Google Gemini.'}`;
+        if (indicator) indicator.classList.add('hidden');
+        if (connText) connText.textContent = 'INVALID KEY';
+        if (connDot) connDot.className = 'w-1.5 h-1.5 rounded-full bg-rose-400';
+      } else {
+        apiKeyVerified = false;
+        if (statusMsg) statusMsg.textContent = `✕ ERROR — ${detailMsg || 'Não foi possível validar a chave.'}`;
+        if (indicator) indicator.classList.add('hidden');
+        if (connText) connText.textContent = 'ERROR';
+        if (connDot) connDot.className = 'w-1.5 h-1.5 rounded-full bg-rose-400';
+      }
+    }
+
+    async function updateApiKeyUIStatus() {
+      const keyToTest = geminiApiKey.trim();
+      if (!keyToTest) {
+        renderApiKeyBadgeState('not_configured');
+        return false;
+      }
+
+      renderApiKeyBadgeState('testing');
+
+      if (!navigator.onLine) {
+        renderApiKeyBadgeState('error', 'Sem ligação à internet.');
+        return false;
+      }
+
+      const testUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(keyToTest)}`;
+      const testPayload = {
+        contents: [{ role: 'user', parts: [{ text: 'ping' }] }],
+        generationConfig: {
+          maxOutputTokens: 8,
+          thinkingConfig: {
+            thinkingLevel: 'low'
+          }
+        }
+      };
+
+      try {
+        const res = await fetch(testUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(testPayload)
+        });
+
+        const data = await res.json().catch(() => ({}));
+
+        if (res.status === 200) {
+          renderApiKeyBadgeState('connected');
+          clearJarvisError();
+          showToast('Gemini API Key verificada: CONNECTED');
+          return true;
+        }
+
+        const errObj = data && data.error ? data.error : {};
+        const errMsg = errObj.message || `HTTP ${res.status}`;
+        const statusStr = String(errObj.status || '').toUpperCase();
+
+        if (res.status === 401 || res.status === 403 || statusStr === 'UNAUTHENTICATED' || statusStr === 'PERMISSION_DENIED' || /API_KEY_INVALID|API key not valid/i.test(errMsg)) {
+          renderApiKeyBadgeState('invalid', errMsg);
+        } else {
+          renderApiKeyBadgeState('error', `HTTP ${res.status}: ${errMsg}`);
+        }
+        return false;
+      } catch (err) {
+        renderApiKeyBadgeState('error', err && err.message ? err.message : 'Falha de rede ao testar chave.');
+        return false;
+      }
+    }
+
+    function setupAudioVisualizer(stream) {
+      micStream = stream;
+      if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioContext.state === 'suspended') {
+        audioContext.resume();
+      }
+      const source = audioContext.createMediaStreamSource(stream);
+      analyserNode = audioContext.createAnalyser();
+      analyserNode.fftSize = 128;
+      source.connect(analyserNode);
+      micDataArray = new Uint8Array(analyserNode.frequencyBinCount);
+    }
+
+    async function toggleMicrophone() {
+      if (isListening) {
+        stopListening();
+        return;
+      }
+
+      // Stop Jarvis speaking if interrupting
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      clearInterval(speechSimInterval);
+
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        showToast('Reconhecimento de voz não suportado neste navegador. Use a barra de texto.');
+        document.getElementById('commandInput').focus();
+        return;
+      }
+
+      // Ensure microphone audio stream is permitted for visual wave reactivity
+      if (!micStream) {
+        const permitted = await requestMicPermissionExplicit();
+        if (!permitted) return;
+      } else if (audioContext && audioContext.state === 'suspended') {
+        await audioContext.resume();
+      }
+
+      recognition = new SpeechRecognition();
+      recognition.lang = currentLang;
+      recognition.interimResults = true;
+      recognition.continuous = false;
+
+      recognition.onstart = () => {
+        isListening = true;
+        document.getElementById('micBtn').classList.add('mic-pulse', 'bg-sky-500/40', 'border-sky-300');
+        setOrbState('listening', currentLang === 'en-GB' ? 'LISTENING...' : 'A OUVIR...');
+      };
+
+      recognition.onresult = (event) => {
+        let finalTranscript = '';
+        let interimTranscript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          if (event.results[i].isFinal) {
+            finalTranscript += event.results[i][0].transcript;
+          } else {
+            interimTranscript += event.results[i][0].transcript;
+          }
+        }
+        const heardEl = document.getElementById('userHeardText');
+        heardEl.classList.remove('hidden');
+        heardEl.textContent = `Você: "${finalTranscript || interimTranscript}"`;
+
+        if (finalTranscript.trim()) {
+          stopListening();
+          processUserCommand(finalTranscript.trim());
+        }
+      };
+
+      recognition.onerror = (event) => {
+        stopListening();
+        if (event.error === 'not-allowed') {
+          document.getElementById('micPermissionBanner').classList.remove('hidden');
+        } else if (event.error !== 'no-speech') {
+          showToast(`Áudio: ${event.error}. Pode digitar o comando abaixo.`);
+        }
+      };
+
+      recognition.onend = () => {
+        if (isListening) stopListening();
+      };
+
+      try {
+        recognition.start();
+      } catch (e) {
+        stopListening();
+      }
+    }
+
+    function stopListening() {
+      isListening = false;
+      document.getElementById('micBtn').classList.remove('mic-pulse', 'bg-sky-500/40', 'border-sky-300');
+      if (recognition) {
+        try { recognition.stop(); } catch (e) {}
+      }
+      if (orbMode === 'listening') {
+        setOrbState('idle', currentLang === 'en-GB' ? 'STANDBY • READY' : 'EM ESPERA • PRONTO');
+      }
+    }
+
+    // =========================================================================
+    // 7. JARVIS INTELLIGENCE CORE (GEMINI API + LOCAL ACTION EXECUTION)
+    // =========================================================================
+    function handleTextCommand(e) {
+      e.preventDefault();
+      const input = document.getElementById('commandInput');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+
+      const heardEl = document.getElementById('userHeardText');
+      heardEl.classList.remove('hidden');
+      heardEl.textContent = `Você: "${text}"`;
+
+      processUserCommand(text);
+    }
+
+    function detectLanguageFromText(text) {
+      // Auto-detect if user typed/spoke clearly in English while in PT mode or vice-versa
+      const englishHints = /\b(hello|jarvis|what|how|add|task|summary|today|please|schedule|cash|project|exam|status|help|briefing)\b/i;
+      const portugueseHints = /\b(olá|oi|tarefa|adicionar|resumo|hoje|caixa|projeto|faculdade|prova|como|qual|preciso|fazer)\b/i;
+      if (englishHints.test(text) && !portugueseHints.test(text)) return 'en-GB';
+      if (portugueseHints.test(text) && !englishHints.test(text)) return 'pt-BR';
+      return currentLang;
+    }
+
+    function tryLocalInstantCommands(text, replyLang) {
+      // Allows instant task addition even offline or without API key
+      const addTaskMatch = text.match(/^(?:adiciona(?:r)?\s+tarefa|nova\s+tarefa|add\s+task)[:\-\s]+(.+)/i);
+      if (addTaskMatch && addTaskMatch[1]) {
+        const newTitle = addTaskMatch[1].trim();
+        appState.tasks.unshift({
+          id: 't' + Date.now(),
+          title: newTitle,
+          domain: 'Geral',
+          time: 'Hoje',
+          done: false
+        });
+        saveState();
+        return replyLang === 'en-GB'
+          ? `Done, Sir. I've added "${newTitle}" directly to your execution list for today.`
+          : `Feito. Adicionei "${newTitle}" diretamente à sua lista de execução de hoje.`;
+      }
+      return null;
+    }
+
+    function buildSystemContextPrompt(replyLang) {
+      const pendingTasks = appState.tasks.filter(t => !t.done);
+      const doneTasks = appState.tasks.filter(t => t.done);
+      const netCash = appState.ecommerce.revenue - appState.ecommerce.expenses;
+
+      const persona = replyLang === 'en-GB'
+        ? `You are JARVIS, a composed, sharp, slightly witty British Executive Chief of Staff and Operations Assistant. Speak concisely (2 to 4 crisp sentences max so it sounds natural when spoken aloud). Address the user respectfully as "Sir" occasionally.`
+        : `Você é o JARVIS, um Chefe de Gabinete e Assistente Executivo firme, motivador, direto ao ponto e estrategista. Fale de forma concisa (2 a 4 frases diretas para soar natural em voz alta). Não seja robótico.`;
+
+      return `${persona}
+
+CONTEXTO REAL DO UTILIZADOR:
+- É estudante universitário (Construção Civil / Engenharia, com provas críticas que não pode reprovar) E empreendedor solo com 2 negócios ativos:
+  1) E-Commerce (motor de liquidez/caixa rápido; precisa responder leads de anúncios e gerir stock).
+  2) Projetos de Arquitetura / Imobiliário Comercial no ArchiCAD (foco em edifícios comerciais geradores de receita e construção de portfólio).
+- Maior dor: odeia perder tempo a planear; precisa que você lhe diga exatamente o que executar hoje, cobrando foco e motivando como um sócio/secretário executivo.
+
+ESTADO ATUAL DO PAINEL:
+- Tarefas Pendentes Hoje (${pendingTasks.length}): ${pendingTasks.map(t => `[${t.domain}] ${t.title} (${t.time})`).join('; ') || 'Nenhuma'}
+- Tarefas Concluídas Hoje (${doneTasks.length}): ${doneTasks.map(t => t.title).join('; ') || 'Nenhuma'}
+- E-Commerce: Receita ${appState.ecommerce.revenue} MT | Despesas ${appState.ecommerce.expenses} MT | Caixa Líquido ${netCash} MT | Leads Ads por responder: ${appState.ecommerce.pendingLeads}.
+- Projetos ArchiCAD Ativos: ${appState.projects.map(p => `${p.name} (${p.stage} - ${p.progress}%)`).join('; ') || 'Nenhum'}
+- Faculdade & Provas: ${appState.academic.map(a => `${a.subject}: ${a.task} (${a.date})`).join('; ') || 'Nenhuma'}
+
+INSTRUÇÕES DE AÇÃO:
+- Se o utilizador pedir para adicionar uma tarefa, inclua no final da sua resposta a tag exata: [[ADD_TASK: título da tarefa | domínio]] (ex: [[ADD_TASK: Responder 5 leads | E-Commerce]]).
+- Se pedir o briefing ou resumo do dia, dê um diagnóstico claro: o que já foi feito, o que falta executar agora e um empurrão motivacional firme para equilibrar negócios e provas.`;
+    }
+
+    async function processUserCommand(userText) {
+      const replyLang = detectLanguageFromText(userText);
+      if (replyLang !== currentLang) {
+        setLanguage(replyLang);
+      }
+
+      // Check instant local commands first
+      const instantReply = tryLocalInstantCommands(userText, replyLang);
+      if (instantReply) {
+        speakJarvis(instantReply, replyLang);
+        return;
+      }
+
+      setOrbState('thinking', replyLang === 'en-GB' ? 'PROCESSING...' : 'A PROCESSAR...');
+
+      // Prepare Gemini API Call (Works with user's API key OR Canvas runtime key if available)
+      const apiKeyToUse = geminiApiKey.trim();
+      const modelName = 'gemini-2.5-flash';
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKeyToUse}`;
+
+      conversationHistory.push({
+        role: 'user',
+        parts: [{ text: userText }]
+      });
+
+      // Keep last 8 turns for context efficiency
+      if (conversationHistory.length > 8) {
+        conversationHistory = conversationHistory.slice(-8);
+      }
+
+      const payload = {
+        systemInstruction: {
+          parts: [{ text: buildSystemContextPrompt(replyLang) }]
+        },
+        contents: conversationHistory,
+        generationConfig: {
+          temperature: 0.7,
+          maxOutputTokens: 260
+        }
+      };
+
+      try {
+        const response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+        let replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+        if (!replyText) {
+          throw new Error('Resposta vazia');
+        }
+
+        // Parse optional structured task action tag from Jarvis
+        const taskTagMatch = replyText.match(/\[\[ADD_TASK:\s*([^|\]]+)(?:\|\s*([^\]]+))?\]\]/i);
+        if (taskTagMatch) {
+          const title = taskTagMatch[1].trim();
+          const domain = (taskTagMatch[2] || 'Execução').trim();
+          appState.tasks.unshift({
+            id: 't' + Date.now(),
+            title,
+            domain,
+            time: 'Hoje',
+            done: false
+          });
+          saveState();
+          replyText = replyText.replace(taskTagMatch[0], '').trim();
+        }
+
+        conversationHistory.push({
+          role: 'model',
+          parts: [{ text: replyText }]
+        });
+
+        speakJarvis(replyText, replyLang);
+
+      } catch (err) {
+        // Intelligent Fallback if no API Key is set yet in standalone mode
+        const pending = appState.tasks.filter(t => !t.done);
+        const done = appState.tasks.filter(t => t.done);
+        const netCash = appState.ecommerce.revenue - appState.ecommerce.expenses;
+
+        let fallbackReply = '';
+        if (!apiKeyToUse) {
+          if (/resumo|briefing|dia|fazer|summary|today|status/i.test(userText)) {
+            fallbackReply = replyLang === 'en-GB'
+              ? `You have completed ${done.length} tasks and have ${pending.length} remaining, including ${appState.ecommerce.pendingLeads} ad leads. Net cash flow stands at ${netCash} MT. Add your Gemini API Key in Settings for full conversational intelligence.`
+              : `Concluíste ${done.length} tarefas e tens ${pending.length} pendentes, incluindo ${appState.ecommerce.pendingLeads} leads de anúncios por responder. Caixa líquido atual: ${netCash} MT. Insira a sua Gemini API Key nas Configurações para conversação livre completa.`;
+          } else {
+            fallbackReply = replyLang === 'en-GB'
+              ? `I am running in local core mode. To unlock full conversational AI outside Gemini, click the gear icon at the top right and paste your free Gemini API key.`
+              : `Estou em modo local. Para ativar a inteligência conversacional completa mesmo fora do Gemini, clique na engrenagem no topo direito e cole a sua Gemini API Key.`;
+          }
+        } else {
+          fallbackReply = replyLang === 'en-GB'
+            ? `Connection interrupted while reaching Gemini servers. Please verify your API key in Settings.`
+            : `Houve uma falha na ligação com o servidor Gemini. Verifique a sua API Key nas Configurações.`;
+        }
+
+        speakJarvis(fallbackReply, replyLang);
+      }
+    }
+
+    function triggerDailyBriefing() {
+      const prompt = currentLang === 'en-GB'
+        ? 'Give me my executive daily briefing: what is done, what is urgent across business and university exams, and push me to execute.'
+        : 'Faz o meu briefing executivo de agora: o que já fiz, o que é urgente entre negócios e faculdade, e dá-me direção clara para executar.';
+      processUserCommand(prompt);
+    }
+
+    // =========================================================================
+    // 8. RENDERING THE 4 MINIMALIST FLOATING BRANCHES
+    // =========================================================================
+    function renderAllBranches() {
+      renderTasksBranch();
+      renderEcommerceBranch();
+      renderProjectsBranch();
+      renderAcademicBranch();
+    }
+
+    function renderTasksBranch() {
+      const container = document.getElementById('previewTasksList');
+      if (!appState.tasks.length) {
+        container.innerHTML = `<div class="text-xs text-sky-300/45 py-3 text-center border border-dashed border-sky-400/15 rounded-2xl">Sem tarefas hoje. Adicione uma ação direta abaixo.</div>`;
+        return;
+      }
+
+      container.innerHTML = appState.tasks.slice(0, 4).map(task => `
+        <div
+          onclick="toggleTaskDone('${task.id}')"
+          class="group flex items-center justify-between gap-2.5 px-3 py-2 rounded-2xl bg-slate-950/50 hover:bg-sky-950/50 border border-sky-400/10 hover:border-sky-400/30 cursor-pointer transition"
+        >
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-4 h-4 rounded-md border flex items-center justify-center shrink-0 transition ${task.done ? 'bg-sky-500 border-sky-400 text-slate-950' : 'border-sky-400/40 group-hover:border-sky-300'}">
+              ${task.done ? '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+            </div>
+            <span class="text-xs truncate ${task.done ? 'line-through text-sky-300/40' : 'text-sky-50/90'}">${escapeHtml(task.title)}</span>
+          </div>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-300/80 border border-sky-400/15 shrink-0">${escapeHtml(task.domain)}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderEcommerceBranch() {
+      const { revenue, expenses, pendingLeads, highlight } = appState.ecommerce;
+      const net = revenue - expenses;
+      document.getElementById('kpiRevenue').textContent = formatMoney(revenue);
+      document.getElementById('kpiNetCash').textContent = formatMoney(net);
+      document.getElementById('kpiLeads').textContent = pendingLeads;
+      document.getElementById('ecomHighlightText').textContent = highlight || `${pendingLeads} leads por responder`;
+    }
+
+    function renderProjectsBranch() {
+      const container = document.getElementById('previewProjectsList');
+      if (!appState.projects.length) {
+        container.innerHTML = `<div class="text-xs text-sky-300/45 py-4 text-center border border-dashed border-sky-400/15 rounded-2xl">Nenhum projeto ativo. Clique em "Projetos" para iniciar.</div>`;
+        return;
+      }
+
+      container.innerHTML = appState.projects.slice(0, 3).map(proj => `
+        <div class="p-3 rounded-2xl bg-slate-950/50 border border-sky-400/10 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-sky-50 truncate">${escapeHtml(proj.name)}</span>
+            <span class="text-[10px] font-mono text-sky-300 shrink-0">${proj.progress}%</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-sky-950 overflow-hidden">
+            <div class="h-full rounded-full bg-gradient-to-r from-sky-600 to-sky-400 transition-all duration-500" style="width: ${proj.progress}%"></div>
+          </div>
+          <div class="flex items-center justify-between text-[10px] text-sky-300/60">
+            <span>${escapeHtml(proj.stage)}</span>
+            <span>${escapeHtml(proj.goal || 'Comercial')}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderAcademicBranch() {
+      const container = document.getElementById('previewAcademicList');
+      if (!appState.academic.length) {
+        container.innerHTML = `<div class="text-xs text-sky-300/45 py-4 text-center border border-dashed border-sky-400/15 rounded-2xl">Sem provas ou entregas registadas.</div>`;
+        return;
+      }
+
+      container.innerHTML = appState.academic.slice(0, 3).map(item => `
+        <div class="flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-2xl bg-slate-950/50 border border-sky-400/10">
+          <div class="min-w-0">
+            <div class="text-xs font-medium text-sky-50 truncate">${escapeHtml(item.subject)}</div>
+            <div class="text-[11px] text-sky-300/60 truncate">${escapeHtml(item.task)}</div>
+          </div>
+          <span class="text-[10px] font-medium px-2.5 py-1 rounded-full bg-sky-500/15 border border-sky-400/25 text-sky-200 shrink-0">
+            ${escapeHtml(item.date)}
+          </span>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 9. INTERACTIVE ACTIONS & EXPANDED BRANCH MODAL
+    // =========================================================================
+    function toggleTaskDone(id) {
+      const task = appState.tasks.find(t => t.id === id);
+      if (task) {
+        task.done = !task.done;
+        saveState();
+      }
+    }
+
+    function quickAddTask(e) {
+      e.preventDefault();
+      const input = document.getElementById('quickTaskInput');
+      const val = input.value.trim();
+      if (!val) return;
+      appState.tasks.unshift({
+        id: 't' + Date.now(),
+        title: val,
+        domain: 'Foco',
+        time: 'Hoje',
+        done: false
+      });
+      input.value = '';
+      saveState();
+      showToast('Tarefa adicionada à execução de hoje.');
+    }
+
+    function decrementLead() {
+      if (appState.ecommerce.pendingLeads > 0) {
+        appState.ecommerce.pendingLeads--;
+        appState.ecommerce.highlight = appState.ecommerce.pendingLeads > 0
+          ? `${appState.ecommerce.pendingLeads} leads de anúncios a aguardar resposta`
+          : 'Todos os leads de anúncios respondidos!';
+        saveState();
+        showToast('Lead marcado como respondido.');
+      }
+    }
+
+    let activeModalTab = null;
+
+    function openBranchModal(tab) {
+      activeModalTab = tab;
+      const modal = document.getElementById('branchModal');
+      const titleEl = document.getElementById('branchModalTitle');
+      const subEl = document.getElementById('branchModalSubtitle');
+      const bodyEl = document.getElementById('branchModalBody');
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      if (tab === 'tasks') {
+        titleEl.textContent = 'Execução & Foco Diário';
+        subEl.textContent = 'Organize as prioridades entre E-commerce, ArchiCAD e Faculdade';
+        bodyEl.innerHTML = `
+          <form onsubmit="modalAddTask(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input id="mTaskTitle" required placeholder="O que precisa ser executado..." class="sm:col-span-7 bg-slate-950 border border-sky-400/25 rounded-xl px-3 py-2 text-xs text-sky-50 outline-none" />
+            <select id="mTaskDomain" class="sm:col-span-3 bg-slate-950 border border-sky-400/25 rounded-xl px-2.5 py-2 text-xs text-sky-200 outline-none">
+              <option value="E-Commerce">E-Commerce</option>
+              <option value="Projetos">Projetos</option>
+              <option value="Faculdade">Faculdade</option>
+            </select>
+            <button type="submit" class="sm:col-span-2 bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold rounded-xl py-2 text-xs cursor-pointer">Adicionar</button>
+          </form>
+          <div class="space-y-2 pt-2">
+            ${appState.tasks.map(t => `
+              <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-950/70 border border-sky-400/15">
+                <div onclick="toggleTaskDone('${t.id}'); openBranchModal('tasks');" class="flex items-center gap-3 cursor-pointer flex-1 min-w-0">
+                  <input type="checkbox" ${t.done ? 'checked' : ''} class="accent-sky-400 w-4 h-4 cursor-pointer" />
+                  <span class="text-xs ${t.done ? 'line-through text-sky-300/40' : 'text-sky-50'} truncate">${escapeHtml(t.title)}</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300">${escapeHtml(t.domain)}</span>
+                  <button onclick="deleteTask('${t.id}')" class="text-sky-400/50 hover:text-sky-200 text-xs px-1.5 cursor-pointer">✕</button>
+                </div>
+              </div>
+            `).join('') || '<p class="text-xs text-sky-300/50 text-center py-4">Nenhuma tarefa registada.</p>'}
+          </div>
+        `;
+      } else if (tab === 'ecommerce') {
+        titleEl.textContent = 'E-Commerce & Fluxo de Caixa';
+        subEl.textContent = 'Controle rápido de liquidez, despesas e prospects de anúncios';
+        bodyEl.innerHTML = `
+          <form onsubmit="modalSaveEcommerce(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="text-[11px] text-sky-300/70 block mb-1">Receita Total (MT)</label>
+              <input id="mEcomRev" type="number" step="any" value="${appState.ecommerce.revenue}" class="w-full bg-slate-950 border border-sky-400/25 rounded-xl px-3 py-2 text-xs text-sky-50 outline-none" />
+            </div>
+            <div>
+              <label class="text-[11px] text-sky-300/70 block mb-1">Custos / Ads / Stock (MT)</label>
+              <input id="mEcomExp" type="number" step="any" value="${appState.ecommerce.expenses}" class="w-full bg-slate-950 border border-sky-400/25 rounded-xl px-3 py-2 text-xs text-sky-50 outline-none" />
+            </div>
+            <div>
+              <label class="text-[11px] text-sky-300/70 block mb-1">Leads Ads Pendentes</label>
+              <input id="mEcomLeads" type="number" value="${appState.ecommerce.pendingLeads}" class="w-full bg-slate-950 border border-sky-400/25 rounded-xl px-3 py-2 text-xs text-sky-50 outline-none" />
+            </div>
+            <div class="sm:col-span-3">
+              <label class="text-[11px] text-sky-300/70 block mb-1">Nota Operacional / Foco Atual</label>
+              <input id="mEcomNote" type="text" value="${escapeHtml(appState.ecommerce.highlight)}" class="w-full bg-slate-950 border border-sky-400/25 rounded-xl px-3 py-2 text-xs text-sky-50 outline-none" />
+            </div>
+            <div class="sm:col-span-3 flex justify-end">
+              <button type="submit" class="px-5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs cursor-pointer">Atualizar Caixa</button>
+            </div>
+          </form>
+        `;
+      } else if (tab === 'projects') {
+        titleEl.textContent = 'Projetos Comerciais & Portfólio ArchiCAD';
+        subEl.textContent = 'Estudos de viabilidade e projetos geradores de receita';
+        bodyEl.innerHTML = `
+          <form onsubmit="modalAddProject(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input id="mProjName" required placeholder="Nome do projeto comercial..." class="sm:col-span-5 bg-slate-950 border border-sky-400/25 rounded-xl px-3 py-2 text-xs text-sky-50 outline-none" />
+            <input id="mProjStage" required placeholder="Fase (ex: ArchiCAD)" class="sm:col-span-4 bg-slate-950 border border-sky-400/25 rounded-xl px-3 py-2 text-xs text-sky-50 outline-none" />
+            <input id="mProjProg" type="number" min="0" max="100" value="20" class="sm:col-span-1 bg-slate-950 border border-sky-400/25 rounded-xl px-2 py-2 text-xs text-sky-50 outline-none text-center" />
+            <button type="submit" class="sm:col-span-2 bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold rounded-xl py-2 text-xs cursor-pointer">Criar</button>
+          </form>
+          <div class="space-y-2.5 pt-2">
+            ${appState.projects.map(p => `
+              <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-sky-400/15 space-y-2">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <div class="text-xs font-semibold text-sky-50">${escapeHtml(p.name)}</div>
+                    <div class="text-[11px] text-sky-300/60">${escapeHtml(p.stage)}</div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <input type="range" min="0" max="100" value="${p.progress}" onchange="updateProjectProgress('${p.id}', this.value)" class="w-24 accent-sky-400 cursor-pointer" />
+                    <span class="text-xs font-mono text-sky-300 w-9 text-right">${p.progress}%</span>
+                    <button onclick="deleteProject('${p.id}')" class="text-sky-400/50 hover:text-sky-200 text-xs px-1 cursor-pointer">✕</button>
+                  </div>
+                </div>
+              </div>
+            `).join('') || '<p class="text-xs text-sky-300/50 text-center py-4">Nenhum projeto registado.</p>'}
+          </div>
+        `;
+      } else if (tab === 'academic') {
+        titleEl.textContent = 'Faculdade & Provas Críticas';
+        subEl.textContent = 'Controle de datas de exames e entregas para zero reprovações';
+        bodyEl.innerHTML = `
+          <form onsubmit="modalAddAcademic(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input id="mAcadSub" required placeholder="Cadeira / Disciplina..." class="sm:col-span-4 bg-slate-950 border border-sky-400/25 rounded-xl px-3 py-2 text-xs text-sky-50 outline-none" />
+            <input id="mAcadTask" required placeholder="Tipo (Frequência, Exame...)" class="sm:col-span-4 bg-slate-950 border border-sky-400/25 rounded-xl px-3 py-2 text-xs text-sky-50 outline-none" />
+            <input id="mAcadDate" required placeholder="Data / Prazo" class="sm:col-span-2 bg-slate-950 border border-sky-400/25 rounded-xl px-2.5 py-2 text-xs text-sky-50 outline-none" />
+            <button type="submit" class="sm:col-span-2 bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold rounded-xl py-2 text-xs cursor-pointer">Guardar</button>
+          </form>
+          <div class="space-y-2 pt-2">
+            ${appState.academic.map(a => `
+              <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-950/70 border border-sky-400/15">
+                <div>
+                  <div class="text-xs font-semibold text-sky-50">${escapeHtml(a.subject)}</div>
+                  <div class="text-[11px] text-sky-300/60">${escapeHtml(a.task)}</div>
+                </div>
+                <div class="flex items-center gap-2.5">
+                  <span class="text-[11px] px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-200 border border-sky-400/25">${escapeHtml(a.date)}</span>
+                  <button onclick="deleteAcademic('${a.id}')" class="text-sky-400/50 hover:text-sky-200 text-xs px-1 cursor-pointer">✕</button>
+                </div>
+              </div>
+            `).join('') || '<p class="text-xs text-sky-300/50 text-center py-4">Nenhuma prova agendada.</p>'}
+          </div>
+        `;
+      }
+    }
+
+    function closeBranchModal() {
+      const modal = document.getElementById('branchModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      activeModalTab = null;
+    }
+
+    function modalAddTask(e) {
+      e.preventDefault();
+      appState.tasks.unshift({
+        id: 't' + Date.now(),
+        title: document.getElementById('mTaskTitle').value.trim(),
+        domain: document.getElementById('mTaskDomain').value,
+        time: 'Hoje',
+        done: false
+      });
+      saveState();
+      openBranchModal('tasks');
+    }
+
+    function deleteTask(id) {
+      appState.tasks = appState.tasks.filter(t => t.id !== id);
+      saveState();
+      openBranchModal('tasks');
+    }
+
+    function modalSaveEcommerce(e) {
+      e.preventDefault();
+      appState.ecommerce.revenue = Number(document.getElementById('mEcomRev').value) || 0;
+      appState.ecommerce.expenses = Number(document.getElementById('mEcomExp').value) || 0;
+      appState.ecommerce.pendingLeads = Number(document.getElementById('mEcomLeads').value) || 0;
+      appState.ecommerce.highlight = document.getElementById('mEcomNote').value.trim();
+      saveState();
+      closeBranchModal();
+      showToast('Métricas de E-Commerce & Caixa atualizadas.');
+    }
+
+    function modalAddProject(e) {
+      e.preventDefault();
+      appState.projects.unshift({
+        id: 'p' + Date.now(),
+        name: document.getElementById('mProjName').value.trim(),
+        stage: document.getElementById('mProjStage').value.trim(),
+        progress: Math.min(100, Math.max(0, Number(document.getElementById('mProjProg').value) || 0)),
+        goal: 'Portfólio Comercial'
+      });
+      saveState();
+      openBranchModal('projects');
+    }
+
+    function updateProjectProgress(id, val) {
+      const p = appState.projects.find(item => item.id === id);
+      if (p) {
+        p.progress = Number(val);
+        saveState();
+        openBranchModal('projects');
+      }
+    }
+
+    function deleteProject(id) {
+      appState.projects = appState.projects.filter(p => p.id !== id);
+      saveState();
+      openBranchModal('projects');
+    }
+
+    function modalAddAcademic(e) {
+      e.preventDefault();
+      appState.academic.unshift({
+        id: 'a' + Date.now(),
+        subject: document.getElementById('mAcadSub').value.trim(),
+        task: document.getElementById('mAcadTask').value.trim(),
+        date: document.getElementById('mAcadDate').value.trim(),
+        status: 'Agendado'
+      });
+      saveState();
+      openBranchModal('academic');
+    }
+
+    function deleteAcademic(id) {
+      appState.academic = appState.academic.filter(a => a.id !== id);
+      saveState();
+      openBranchModal('academic');
+    }
+
+    // =========================================================================
+    // 10. SETTINGS MODAL, API KEY & ZERO-OUT SAMPLE DATA
+    // =========================================================================
+    function openSettingsModal() {
+      const modal = document.getElementById('settingsModal');
+      document.getElementById('geminiApiKeyInput').value = geminiApiKey;
+      updateApiKeyUIStatus();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById('settingsModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveApiKey() {
+      geminiApiKey = document.getElementById('geminiApiKeyInput').value.trim();
+      localStorage.setItem('jarvis_gemini_api_key', geminiApiKey);
+      updateApiKeyUIStatus();
+      showToast(geminiApiKey ? 'Gemini API Key guardada com sucesso!' : 'API Key removida.');
+    }
+
+    function updateApiKeyUIStatus() {
+      const statusMsg = document.getElementById('apiKeyStatusMsg');
+      const indicator = document.getElementById('apiKeyIndicator');
+      const connText = document.getElementById('connectionText');
+
+      if (geminiApiKey) {
+        statusMsg.textContent = '✓ Chave API configurada. Pronto para operar ligado ao Gemini.';
+        indicator.classList.remove('hidden');
+        connText.textContent = 'GEMINI API CONECTADO';
+      } else {
+        statusMsg.textContent = 'Nenhuma API Key externa inserida (usando modo local até inserir a chave).';
+        indicator.classList.add('hidden');
+        connText.textContent = 'NÚCLEO ATIVO';
+      }
+    }
+
+    function showResetConfirmation() {
+      const box = document.getElementById('resetConfirmBox');
+      box.innerHTML = `
+        <div class="p-3 rounded-xl bg-sky-950/90 border border-sky-400/40 space-y-2">
+          <p class="text-xs text-sky-100">Confirmar limpeza de todos os dados de demonstração para começar com dados reais?</p>
+          <div class="flex gap-2">
+            <button onclick="executeZeroOutData()" class="flex-1 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs cursor-pointer">Sim, Zerar Agora</button>
+            <button onclick="cancelZeroOut()" class="flex-1 py-1.5 rounded-lg bg-slate-900 border border-sky-400/20 text-sky-200 text-xs cursor-pointer">Cancelar</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function cancelZeroOut() {
+      document.getElementById('resetConfirmBox').innerHTML = `
+        <button onclick="showResetConfirmation()" class="w-full py-2 rounded-xl bg-sky-950 hover:bg-sky-900/70 border border-sky-400/30 text-xs font-medium text-sky-200 transition cursor-pointer">
+          Zerar Dados de Teste (Iniciar Modo Real)
+        </button>
+      `;
+    }
+
+    function executeZeroOutData() {
+      appState = JSON.parse(JSON.stringify(EMPTY_STATE));
+      saveState();
+      cancelZeroOut();
+      closeSettingsModal();
+      const msg = currentLang === 'en-GB'
+        ? 'All sample records cleared, Sir. The four operational branches are clean and ready for your real data.'
+        : 'Todos os dados de demonstração foram zerados. As quatro abas estão limpas e prontas para os seus dados reais.';
+      speakJarvis(msg, currentLang);
+    }
+
+    // =========================================================================
+    // 11. UTILITIES & INITIALIZATION
+    // =========================================================================
+    function formatMoney(val) {
+      return Number(val || 0).toLocaleString('pt-PT') + ' MT';
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    let toastTimer = null;
+    function showToast(text) {
+      const el = document.getElementById('toastNotification');
+      el.textContent = text;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 3400);
+    }
+
+    window.addEventListener('load', () => {
+      resizeOrbCanvas();
+      animateOrb();
+      setLanguage(currentLang);
+      updateConversationModeUI();
+      updateApiKeyUIStatus();
+      renderAllBranches();
+
+      if (!voiceEnabled) {
+        document.getElementById('iconSpeakerOn').classList.add('hidden');
+        document.getElementById('iconSpeakerOff').classList.remove('hidden');
+      }
+    });
+  </script>
+</body>
+</html>
