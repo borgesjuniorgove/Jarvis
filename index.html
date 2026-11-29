@@ -1818,106 +1818,15 @@ INSTRUÇÕES DE AÇÃO:
       }
     }
 
-    function speakJarvis(text, forceLang = null) {
-      const cleanText = text.replace(/[*#_`]/g, '').trim();
-      document.getElementById('jarvisTranscript').textContent = cleanText;
+    
 
-      if (!voiceEnabled || !('speechSynthesis' in window)) {
-        setOrbState('idle', currentLang === 'en-GB' ? 'STANDBY • READY' : 'EM ESPERA • PRONTO');
-        return;
-      }
+    
 
-      window.speechSynthesis.cancel();
-      clearInterval(speechSimInterval);
+    
 
-      const langToUse = forceLang || currentLang;
-      const utterance = new SpeechSynthesisUtterance(cleanText);
-      const chosenVoice = pickBestVoice(langToUse);
+    
 
-      if (chosenVoice) {
-        utterance.voice = chosenVoice;
-      }
-      utterance.lang = langToUse;
-
-      if (langToUse === 'en-GB') {
-        utterance.pitch = 0.93; // Slightly deeper, composed British tone
-        utterance.rate = 1.02;
-      } else {
-        utterance.pitch = 0.98;
-        utterance.rate = 1.04;
-      }
-
-      utterance.onstart = () => {
-        setOrbState('speaking', langToUse === 'en-GB' ? 'JARVIS SPEAKING...' : 'JARVIS A FALAR...');
-        // Modulate orb amplitude rhythmically while speaking
-        speechSimInterval = setInterval(() => {
-          audioAmplitude = 0.25 + Math.random() * 0.65;
-        }, 110);
-      };
-
-      utterance.onboundary = () => {
-        audioAmplitude = 0.55 + Math.random() * 0.45;
-      };
-
-      utterance.onend = () => {
-        clearInterval(speechSimInterval);
-        audioAmplitude = 0;
-        setOrbState('idle', currentLang === 'en-GB' ? 'STANDBY • READY' : 'EM ESPERA • PRONTO');
-      };
-
-      utterance.onerror = () => {
-        clearInterval(speechSimInterval);
-        audioAmplitude = 0;
-        setOrbState('idle', currentLang === 'en-GB' ? 'STANDBY • READY' : 'EM ESPERA • PRONTO');
-      };
-
-      window.speechSynthesis.speak(utterance);
-    }
-
-    function toggleVoiceOutput() {
-      voiceEnabled = !voiceEnabled;
-      localStorage.setItem('jarvis_voice_enabled', voiceEnabled);
-      document.getElementById('iconSpeakerOn').classList.toggle('hidden', !voiceEnabled);
-      document.getElementById('iconSpeakerOff').classList.toggle('hidden', voiceEnabled);
-      if (!voiceEnabled && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        clearInterval(speechSimInterval);
-        setOrbState('idle', currentLang === 'en-GB' ? 'MUTED • READY' : 'SILENCIADO • PRONTO');
-      }
-      showToast(voiceEnabled ? 'Voz do Jarvis ativada' : 'Voz do Jarvis silenciada');
-    }
-
-    function setLanguage(lang) {
-      currentLang = lang;
-      localStorage.setItem('jarvis_lang', lang);
-      const btn = document.getElementById('langToggleBtn');
-      const input = document.getElementById('commandInput');
-      if (lang === 'en-GB') {
-        btn.textContent = 'EN-GB • British';
-        input.placeholder = 'Speak or type a command for Jarvis...';
-        setOrbState('idle', 'STANDBY • READY');
-      } else {
-        btn.textContent = 'PT-BR • Voz BR';
-        input.placeholder = 'Escreva ou fale um comando para o Jarvis...';
-        setOrbState('idle', 'EM ESPERA • PRONTO');
-      }
-      updateClock();
-    }
-
-    function toggleLanguage() {
-      setLanguage(currentLang === 'pt-BR' ? 'en-GB' : 'pt-BR');
-      const msg = currentLang === 'en-GB'
-        ? 'Voice switched to British English. At your service, Sir.'
-        : 'Idioma alternado para Português do Brasil. Às suas ordens.';
-      speakJarvis(msg, currentLang);
-    }
-
-    function testJarvisVoice() {
-      const sample = currentLang === 'en-GB'
-        ? 'Systems online, Sir. All operational branches are synchronized and ready for your directive.'
-        : 'Sistemas operacionais. Todas as frentes de negócio e da faculdade estão sincronizadas.';
-      speakJarvis(sample, currentLang);
-    }
+    
 
     // =========================================================================
     // 10. SETTINGS MODAL, API KEY VERIFICATION & ZERO-OUT SAMPLE DATA
@@ -2059,276 +1968,22 @@ INSTRUÇÕES DE AÇÃO:
       micDataArray = new Uint8Array(analyserNode.frequencyBinCount);
     }
 
-    async function toggleMicrophone() {
-      if (isListening) {
-        stopListening();
-        return;
-      }
+    
 
-      // Stop Jarvis speaking if interrupting
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      clearInterval(speechSimInterval);
-
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRecognition) {
-        showToast('Reconhecimento de voz não suportado neste navegador. Use a barra de texto.');
-        document.getElementById('commandInput').focus();
-        return;
-      }
-
-      // Ensure microphone audio stream is permitted for visual wave reactivity
-      if (!micStream) {
-        const permitted = await requestMicPermissionExplicit();
-        if (!permitted) return;
-      } else if (audioContext && audioContext.state === 'suspended') {
-        await audioContext.resume();
-      }
-
-      recognition = new SpeechRecognition();
-      recognition.lang = currentLang;
-      recognition.interimResults = true;
-      recognition.continuous = false;
-
-      recognition.onstart = () => {
-        isListening = true;
-        document.getElementById('micBtn').classList.add('mic-pulse', 'bg-sky-500/40', 'border-sky-300');
-        setOrbState('listening', currentLang === 'en-GB' ? 'LISTENING...' : 'A OUVIR...');
-      };
-
-      recognition.onresult = (event) => {
-        let finalTranscript = '';
-        let interimTranscript = '';
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          if (event.results[i].isFinal) {
-            finalTranscript += event.results[i][0].transcript;
-          } else {
-            interimTranscript += event.results[i][0].transcript;
-          }
-        }
-        const heardEl = document.getElementById('userHeardText');
-        heardEl.classList.remove('hidden');
-        heardEl.textContent = `Você: "${finalTranscript || interimTranscript}"`;
-
-        if (finalTranscript.trim()) {
-          stopListening();
-          processUserCommand(finalTranscript.trim());
-        }
-      };
-
-      recognition.onerror = (event) => {
-        stopListening();
-        if (event.error === 'not-allowed') {
-          document.getElementById('micPermissionBanner').classList.remove('hidden');
-        } else if (event.error !== 'no-speech') {
-          showToast(`Áudio: ${event.error}. Pode digitar o comando abaixo.`);
-        }
-      };
-
-      recognition.onend = () => {
-        if (isListening) stopListening();
-      };
-
-      try {
-        recognition.start();
-      } catch (e) {
-        stopListening();
-      }
-    }
-
-    function stopListening() {
-      isListening = false;
-      document.getElementById('micBtn').classList.remove('mic-pulse', 'bg-sky-500/40', 'border-sky-300');
-      if (recognition) {
-        try { recognition.stop(); } catch (e) {}
-      }
-      if (orbMode === 'listening') {
-        setOrbState('idle', currentLang === 'en-GB' ? 'STANDBY • READY' : 'EM ESPERA • PRONTO');
-      }
-    }
+    
 
     // =========================================================================
     // 7. JARVIS INTELLIGENCE CORE (GEMINI API + LOCAL ACTION EXECUTION)
     // =========================================================================
-    function handleTextCommand(e) {
-      e.preventDefault();
-      const input = document.getElementById('commandInput');
-      const text = input.value.trim();
-      if (!text) return;
-      input.value = '';
+    
 
-      const heardEl = document.getElementById('userHeardText');
-      heardEl.classList.remove('hidden');
-      heardEl.textContent = `Você: "${text}"`;
+    
 
-      processUserCommand(text);
-    }
+    
 
-    function detectLanguageFromText(text) {
-      // Auto-detect if user typed/spoke clearly in English while in PT mode or vice-versa
-      const englishHints = /\b(hello|jarvis|what|how|add|task|summary|today|please|schedule|cash|project|exam|status|help|briefing)\b/i;
-      const portugueseHints = /\b(olá|oi|tarefa|adicionar|resumo|hoje|caixa|projeto|faculdade|prova|como|qual|preciso|fazer)\b/i;
-      if (englishHints.test(text) && !portugueseHints.test(text)) return 'en-GB';
-      if (portugueseHints.test(text) && !englishHints.test(text)) return 'pt-BR';
-      return currentLang;
-    }
+    
 
-    function tryLocalInstantCommands(text, replyLang) {
-      // Allows instant task addition even offline or without API key
-      const addTaskMatch = text.match(/^(?:adiciona(?:r)?\s+tarefa|nova\s+tarefa|add\s+task)[:\-\s]+(.+)/i);
-      if (addTaskMatch && addTaskMatch[1]) {
-        const newTitle = addTaskMatch[1].trim();
-        appState.tasks.unshift({
-          id: 't' + Date.now(),
-          title: newTitle,
-          domain: 'Geral',
-          time: 'Hoje',
-          done: false
-        });
-        saveState();
-        return replyLang === 'en-GB'
-          ? `Done, Sir. I've added "${newTitle}" directly to your execution list for today.`
-          : `Feito. Adicionei "${newTitle}" diretamente à sua lista de execução de hoje.`;
-      }
-      return null;
-    }
-
-    function buildSystemContextPrompt(replyLang) {
-      const pendingTasks = appState.tasks.filter(t => !t.done);
-      const doneTasks = appState.tasks.filter(t => t.done);
-      const netCash = appState.ecommerce.revenue - appState.ecommerce.expenses;
-
-      const persona = replyLang === 'en-GB'
-        ? `You are JARVIS, a composed, sharp, slightly witty British Executive Chief of Staff and Operations Assistant. Speak concisely (2 to 4 crisp sentences max so it sounds natural when spoken aloud). Address the user respectfully as "Sir" occasionally.`
-        : `Você é o JARVIS, um Chefe de Gabinete e Assistente Executivo firme, motivador, direto ao ponto e estrategista. Fale de forma concisa (2 a 4 frases diretas para soar natural em voz alta). Não seja robótico.`;
-
-      return `${persona}
-
-CONTEXTO REAL DO UTILIZADOR:
-- É estudante universitário (Construção Civil / Engenharia, com provas críticas que não pode reprovar) E empreendedor solo com 2 negócios ativos:
-  1) E-Commerce (motor de liquidez/caixa rápido; precisa responder leads de anúncios e gerir stock).
-  2) Projetos de Arquitetura / Imobiliário Comercial no ArchiCAD (foco em edifícios comerciais geradores de receita e construção de portfólio).
-- Maior dor: odeia perder tempo a planear; precisa que você lhe diga exatamente o que executar hoje, cobrando foco e motivando como um sócio/secretário executivo.
-
-ESTADO ATUAL DO PAINEL:
-- Tarefas Pendentes Hoje (${pendingTasks.length}): ${pendingTasks.map(t => `[${t.domain}] ${t.title} (${t.time})`).join('; ') || 'Nenhuma'}
-- Tarefas Concluídas Hoje (${doneTasks.length}): ${doneTasks.map(t => t.title).join('; ') || 'Nenhuma'}
-- E-Commerce: Receita ${appState.ecommerce.revenue} MT | Despesas ${appState.ecommerce.expenses} MT | Caixa Líquido ${netCash} MT | Leads Ads por responder: ${appState.ecommerce.pendingLeads}.
-- Projetos ArchiCAD Ativos: ${appState.projects.map(p => `${p.name} (${p.stage} - ${p.progress}%)`).join('; ') || 'Nenhum'}
-- Faculdade & Provas: ${appState.academic.map(a => `${a.subject}: ${a.task} (${a.date})`).join('; ') || 'Nenhuma'}
-
-INSTRUÇÕES DE AÇÃO:
-- Se o utilizador pedir para adicionar uma tarefa, inclua no final da sua resposta a tag exata: [[ADD_TASK: título da tarefa | domínio]] (ex: [[ADD_TASK: Responder 5 leads | E-Commerce]]).
-- Se pedir o briefing ou resumo do dia, dê um diagnóstico claro: o que já foi feito, o que falta executar agora e um empurrão motivacional firme para equilibrar negócios e provas.`;
-    }
-
-    async function processUserCommand(userText) {
-      const replyLang = detectLanguageFromText(userText);
-      if (replyLang !== currentLang) {
-        setLanguage(replyLang);
-      }
-
-      // Check instant local commands first
-      const instantReply = tryLocalInstantCommands(userText, replyLang);
-      if (instantReply) {
-        speakJarvis(instantReply, replyLang);
-        return;
-      }
-
-      setOrbState('thinking', replyLang === 'en-GB' ? 'PROCESSING...' : 'A PROCESSAR...');
-
-      // Prepare Gemini API Call (Works with user's API key OR Canvas runtime key if available)
-      const apiKeyToUse = geminiApiKey.trim();
-      const modelName = 'gemini-2.5-flash';
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKeyToUse}`;
-
-      conversationHistory.push({
-        role: 'user',
-        parts: [{ text: userText }]
-      });
-
-      // Keep last 8 turns for context efficiency
-      if (conversationHistory.length > 8) {
-        conversationHistory = conversationHistory.slice(-8);
-      }
-
-      const payload = {
-        systemInstruction: {
-          parts: [{ text: buildSystemContextPrompt(replyLang) }]
-        },
-        contents: conversationHistory,
-        generationConfig: {
-          temperature: 0.7,
-          maxOutputTokens: 260
-        }
-      };
-
-      try {
-        const response = await fetch(apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
-        }
-
-        const data = await response.json();
-        let replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-
-        if (!replyText) {
-          throw new Error('Resposta vazia');
-        }
-
-        // Parse optional structured task action tag from Jarvis
-        const taskTagMatch = replyText.match(/\[\[ADD_TASK:\s*([^|\]]+)(?:\|\s*([^\]]+))?\]\]/i);
-        if (taskTagMatch) {
-          const title = taskTagMatch[1].trim();
-          const domain = (taskTagMatch[2] || 'Execução').trim();
-          appState.tasks.unshift({
-            id: 't' + Date.now(),
-            title,
-            domain,
-            time: 'Hoje',
-            done: false
-          });
-          saveState();
-          replyText = replyText.replace(taskTagMatch[0], '').trim();
-        }
-
-        conversationHistory.push({
-          role: 'model',
-          parts: [{ text: replyText }]
-        });
-
-        speakJarvis(replyText, replyLang);
-
-      } catch (err) {
-        // Intelligent Fallback if no API Key is set yet in standalone mode
-        const pending = appState.tasks.filter(t => !t.done);
-        const done = appState.tasks.filter(t => t.done);
-        const netCash = appState.ecommerce.revenue - appState.ecommerce.expenses;
-
-        let fallbackReply = '';
-        if (!apiKeyToUse) {
-          if (/resumo|briefing|dia|fazer|summary|today|status/i.test(userText)) {
-            fallbackReply = replyLang === 'en-GB'
-              ? `You have completed ${done.length} tasks and have ${pending.length} remaining, including ${appState.ecommerce.pendingLeads} ad leads. Net cash flow stands at ${netCash} MT. Add your Gemini API Key in Settings for full conversational intelligence.`
-              : `Concluíste ${done.length} tarefas e tens ${pending.length} pendentes, incluindo ${appState.ecommerce.pendingLeads} leads de anúncios por responder. Caixa líquido atual: ${netCash} MT. Insira a sua Gemini API Key nas Configurações para conversação livre completa.`;
-          } else {
-            fallbackReply = replyLang === 'en-GB'
-              ? `I am running in local core mode. To unlock full conversational AI outside Gemini, click the gear icon at the top right and paste your free Gemini API key.`
-              : `Estou em modo local. Para ativar a inteligência conversacional completa mesmo fora do Gemini, clique na engrenagem no topo direito e cole a sua Gemini API Key.`;
-          }
-        } else {
-          fallbackReply = replyLang === 'en-GB'
-            ? `Connection interrupted while reaching Gemini servers. Please verify your API key in Settings.`
-            : `Houve uma falha na ligação com o servidor Gemini. Verifique a sua API Key nas Configurações.`;
-        }
-
-        speakJarvis(fallbackReply, replyLang);
-      }
-    }
+    
 
     function triggerDailyBriefing() {
       const prompt = currentLang === 'en-GB'
@@ -2671,42 +2326,13 @@ INSTRUÇÕES DE AÇÃO:
     // =========================================================================
     // 10. SETTINGS MODAL, API KEY & ZERO-OUT SAMPLE DATA
     // =========================================================================
-    function openSettingsModal() {
-      const modal = document.getElementById('settingsModal');
-      document.getElementById('geminiApiKeyInput').value = geminiApiKey;
-      updateApiKeyUIStatus();
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
+    
 
-    function closeSettingsModal() {
-      const modal = document.getElementById('settingsModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
+    
 
-    function saveApiKey() {
-      geminiApiKey = document.getElementById('geminiApiKeyInput').value.trim();
-      localStorage.setItem('jarvis_gemini_api_key', geminiApiKey);
-      updateApiKeyUIStatus();
-      showToast(geminiApiKey ? 'Gemini API Key guardada com sucesso!' : 'API Key removida.');
-    }
+    
 
-    function updateApiKeyUIStatus() {
-      const statusMsg = document.getElementById('apiKeyStatusMsg');
-      const indicator = document.getElementById('apiKeyIndicator');
-      const connText = document.getElementById('connectionText');
-
-      if (geminiApiKey) {
-        statusMsg.textContent = '✓ Chave API configurada. Pronto para operar ligado ao Gemini.';
-        indicator.classList.remove('hidden');
-        connText.textContent = 'GEMINI API CONECTADO';
-      } else {
-        statusMsg.textContent = 'Nenhuma API Key externa inserida (usando modo local até inserir a chave).';
-        indicator.classList.add('hidden');
-        connText.textContent = 'NÚCLEO ATIVO';
-      }
-    }
+    
 
     function showResetConfirmation() {
       const box = document.getElementById('resetConfirmBox');
