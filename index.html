@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' data: blob:; connect-src https://generativelanguage.googleapis.com https://www.googleapis.com/calendar/ https://www.googleapis.com/drive/ https://www.googleapis.com/upload/drive/ https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; base-uri 'none'; form-action 'none'; object-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-D2sg4UnQpOtamuDlWvrwjFMDXQ5emZg1dE11d4pgeGc=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' data: blob:; connect-src https://generativelanguage.googleapis.com https://www.googleapis.com/calendar/ https://www.googleapis.com/drive/ https://www.googleapis.com/upload/drive/ https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; base-uri 'none'; form-action 'none'; object-src 'none'" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>JARVIS — Business Operations Command Center</title>
 
@@ -264,7 +264,7 @@
 
   <!-- Ecrã de bloqueio -->
   <div id="lockScreen" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950">
-    <form onsubmit="submitLock(event)" class="w-full max-w-sm rounded-3xl bg-[#061024] border border-sky-400/30 p-6 space-y-3">
+    <form data-on-submit="h1" class="w-full max-w-sm rounded-3xl bg-[#061024] border border-sky-400/30 p-6 space-y-3">
       <h2 id="lockTitle" class="text-base font-semibold text-sky-50">JARVIS</h2>
       <p id="lockHint" class="hidden text-xs text-sky-200/70">Mínimo 8 caracteres. Se a esquecer, os dados deste aparelho não podem ser recuperados.</p>
       <input id="lockInput" type="password" required autocomplete="off" placeholder="Frase-passe" class="w-full bg-slate-900 border border-sky-400/25 rounded-xl px-3 py-2.5 text-base text-sky-50 outline-none" />
@@ -272,10 +272,10 @@
       <button id="lockSubmit" type="submit" disabled class="w-full py-2.5 rounded-xl bg-sky-500 text-slate-950 font-semibold text-sm cursor-pointer">Entrar</button>
       <p id="lockMsg" class="text-xs text-amber-300 min-h-[1rem]"></p>
       <div id="restoreBox" class="hidden space-y-2">
-        <button type="button" onclick="restoreFromGoogle()" class="w-full py-2.5 rounded-xl bg-sky-500/15 border border-sky-400/30 text-sky-100 text-sm cursor-pointer">Restaurar do Google</button>
+        <button type="button" data-on-click="h2" class="w-full py-2.5 rounded-xl bg-sky-500/15 border border-sky-400/30 text-sky-100 text-sm cursor-pointer">Restaurar do Google</button>
         <input id="restoreClientId" type="text" autocomplete="off" placeholder="Client ID (....apps.googleusercontent.com)" class="hidden w-full bg-slate-900 border border-sky-400/25 rounded-xl px-3 py-2 text-xs text-sky-50 outline-none" />
       </div>
-      <button type="button" onclick="eraseEverything()" class="text-[11px] text-sky-300/50 underline cursor-pointer">Esqueci-me: apagar tudo neste aparelho</button>
+      <button type="button" data-on-click="h3" class="text-[11px] text-sky-300/50 underline cursor-pointer">Esqueci-me: apagar tudo neste aparelho</button>
     </form>
   </div>
 
@@ -335,7 +335,7 @@
 
         <!-- Daily Debrief / Accountability Trigger -->
         <button
-          onclick="unlockMobileAudio(); triggerDailyBriefing();"
+          data-on-click="h4"
           title="Pedir Briefing / Resumo do Dia ao Jarvis"
           class="px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 active:scale-95 border border-sky-400/30 text-sky-200 text-xs font-medium flex items-center gap-1.5 transition cursor-pointer"
         >
@@ -347,7 +347,7 @@
 
         <!-- Settings & API Key Modal Button -->
         <button
-          onclick="openSettingsModal()"
+          data-on-click="h5"
           title="Configurar API Key, Voz e Dados"
           class="p-2.5 rounded-xl bg-slate-900/70 hover:bg-sky-500/20 active:scale-95 border border-sky-400/20 text-sky-200 transition cursor-pointer relative"
         >
@@ -370,8 +370,8 @@
         <div class="branch-wrapper perspective-[1100px]">
           <section
             id="card-tasks"
-            onmousemove="handleTilt(event, this)"
-            onmouseleave="resetTilt(this)"
+            data-on-mousemove="h6"
+            data-on-mouseleave="h7"
             class="glass-branch float-1 rounded-3xl p-5 flex flex-col justify-between"
           >
             <div class="flex items-start justify-between gap-2 mb-3">
@@ -383,7 +383,7 @@
                 <p class="text-xs text-sky-200/60 mt-0.5">Tarefas diretas — zero perda de tempo a planear</p>
               </div>
               <button
-                onclick="openBranchModal('tasks')"
+                data-on-click="h8"
                 class="px-2.5 py-1 rounded-xl bg-sky-500/10 hover:bg-sky-500/25 border border-sky-400/20 text-[11px] font-medium text-sky-300 transition cursor-pointer"
               >
                 Abrir Aba
@@ -394,7 +394,7 @@
             <div id="previewTasksList" class="recap-list space-y-2 my-1"></div>
 
             <!-- Quick Add Inline -->
-            <form onsubmit="quickAddTask(event)" class="mt-3 pt-3 border-t border-sky-400/10 flex items-center gap-2">
+            <form data-on-submit="h9" class="mt-3 pt-3 border-t border-sky-400/10 flex items-center gap-2">
               <input
                 id="quickTaskInput"
                 type="text"
@@ -415,8 +415,8 @@
         <div class="branch-wrapper perspective-[1100px]">
           <section
             id="card-ecommerce"
-            onmousemove="handleTilt(event, this)"
-            onmouseleave="resetTilt(this)"
+            data-on-mousemove="h6"
+            data-on-mouseleave="h7"
             class="glass-branch float-2 rounded-3xl p-5 flex flex-col justify-between"
           >
             <div class="flex items-start justify-between gap-2 mb-3">
@@ -428,7 +428,7 @@
                 <p class="text-xs text-sky-200/60 mt-0.5">Motor de liquidez &amp; leads de anúncios</p>
               </div>
               <button
-                onclick="openBranchModal('ecommerce')"
+                data-on-click="h10"
                 class="px-2.5 py-1 rounded-xl bg-sky-500/10 hover:bg-sky-500/25 border border-sky-400/20 text-[11px] font-medium text-sky-300 transition cursor-pointer"
               >
                 Gerir Caixa
@@ -450,7 +450,7 @@
                 <div class="flex items-center justify-between mt-0.5">
                   <span id="kpiLeads" class="text-sm font-semibold text-sky-50">0</span>
                   <button
-                    onclick="decrementLead()"
+                    data-on-click="h11"
                     title="Marcar 1 lead respondido"
                     class="text-[10px] px-1.5 py-0.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 cursor-pointer"
                   >
@@ -480,7 +480,7 @@
           <!-- Interactive HTML5 Canvas Orb -->
           <canvas
             id="jarvisOrbCanvas"
-            onclick="unlockMobileAudio(); toggleMicrophone();"
+            data-on-click="h12"
             title="Clique para falar com o Jarvis"
             class="relative z-10 w-60 h-60 sm:w-72 sm:h-72 cursor-pointer"
           ></canvas>
@@ -500,7 +500,7 @@
               <!-- Tap to Hear Button (Appears if mobile/browser blocks delayed speech playback) -->
               <button
                 id="tapToHearBtn"
-                onclick="replayBlockedSpeech()"
+                data-on-click="h13"
                 class="hidden px-2 py-0.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-[10px] items-center gap-1 shadow-[0_0_12px_rgba(56,189,248,0.5)] transition cursor-pointer"
               >
                 <span>🔊</span>
@@ -508,15 +508,15 @@
               </button>
             </div>
             <div class="flex flex-wrap items-center justify-end gap-1.5" style="white-space:nowrap">
-              <button type="button" onclick="lockJarvis()" title="Bloquear" class="px-2 py-0.5 rounded-lg bg-sky-500/15 border border-sky-400/25 text-[10px] font-medium text-sky-200 cursor-pointer">Bloquear</button>
-              <button id="calBtn" type="button" onclick="connectCalendar()" class="px-2 py-0.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/25 text-[10px] font-medium text-sky-200 cursor-pointer">Ligar Google</button>
-              <button type="button" onclick="unlockMobileAudio(); startRecap()" title="Briefing do dia" class="px-2 py-0.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/25 text-[10px] font-medium text-sky-200 cursor-pointer">Briefing</button>
-              <button id="brainBtn" type="button" onclick="showBrain('chat')" title="Histórico e notas" class="px-2 py-0.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/25 text-[10px] font-medium text-sky-200 cursor-pointer">Histórico</button>
-              <button id="docsBtn" type="button" onclick="showDocs(true)" title="Documentos" class="px-2 py-0.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/25 text-[10px] font-medium text-sky-200 cursor-pointer">Docs</button>
+              <button type="button" data-on-click="h14" title="Bloquear" class="px-2 py-0.5 rounded-lg bg-sky-500/15 border border-sky-400/25 text-[10px] font-medium text-sky-200 cursor-pointer">Bloquear</button>
+              <button id="calBtn" type="button" data-on-click="h15" class="px-2 py-0.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/25 text-[10px] font-medium text-sky-200 cursor-pointer">Ligar Google</button>
+              <button type="button" data-on-click="h16" title="Briefing do dia" class="px-2 py-0.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/25 text-[10px] font-medium text-sky-200 cursor-pointer">Briefing</button>
+              <button id="brainBtn" type="button" data-on-click="h17" title="Histórico e notas" class="px-2 py-0.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/25 text-[10px] font-medium text-sky-200 cursor-pointer">Histórico</button>
+              <button id="docsBtn" type="button" data-on-click="h18" title="Documentos" class="px-2 py-0.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/25 text-[10px] font-medium text-sky-200 cursor-pointer">Docs</button>
               <!-- Voice Language Toggle (EN-GB vs PT-BR) -->
               <button
                 id="langToggleBtn"
-                onclick="unlockMobileAudio(); toggleLanguage();"
+                data-on-click="h19"
                 title="Alternar Idioma e Voz (Inglês Britânico / Português Brasil)"
                 class="px-2 py-0.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/25 text-[10px] font-medium text-sky-200 transition cursor-pointer"
               >
@@ -525,7 +525,7 @@
               <!-- Audio Mute/Unmute Toggle -->
               <button
                 id="muteToggleBtn"
-                onclick="unlockMobileAudio(); toggleVoiceOutput();"
+                data-on-click="h20"
                 title="Ativar / Silenciar Voz do Jarvis"
                 class="p-1 rounded-lg bg-sky-500/10 hover:bg-sky-500/25 border border-sky-400/20 text-sky-300 transition cursor-pointer"
               >
@@ -549,19 +549,19 @@
         <div id="briefCard" class="hidden w-full max-w-md mt-3 px-4 py-3 rounded-2xl bg-slate-950/65 border border-sky-400/25">
           <div id="briefText" class="brain-text text-xs text-sky-50 overflow-y-auto" style="max-height:18rem"></div>
           <div class="flex gap-2 mt-3">
-            <button type="button" onclick="speakBriefing()" class="study-btn study-primary">Ouvir</button>
-            <button type="button" onclick="closeBriefing()" class="study-btn">Fechar</button>
+            <button type="button" data-on-click="h21" class="study-btn study-primary">Ouvir</button>
+            <button type="button" data-on-click="h22" class="study-btn">Fechar</button>
           </div>
         </div>
 
         <!-- Unified Voice & Text Command Bar -->
         <div class="w-full max-w-md mt-3">
-          <form onsubmit="unlockMobileAudio(); handleTextCommand(event);" class="flex items-center gap-1.5 sm:gap-2 p-1.5 rounded-2xl bg-slate-900/80 backdrop-blur-xl border border-sky-400/25 focus-within:border-sky-400/60 shadow-[0_10px_30px_rgba(2,132,199,0.18)] transition">
+          <form data-on-submit="h23" class="flex items-center gap-1.5 sm:gap-2 p-1.5 rounded-2xl bg-slate-900/80 backdrop-blur-xl border border-sky-400/25 focus-within:border-sky-400/60 shadow-[0_10px_30px_rgba(2,132,199,0.18)] transition">
             <!-- Microphone Button -->
             <button
               type="button"
               id="micBtn"
-              onclick="unlockMobileAudio(); toggleMicrophone();"
+              data-on-click="h12"
               title="Falar com o Jarvis (Microfone)"
               class="relative w-10 h-10 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/35 flex items-center justify-center text-sky-200 shrink-0 transition cursor-pointer"
             >
@@ -574,7 +574,7 @@
             <button
               type="button"
               id="convModeBtn"
-              onclick="unlockMobileAudio(); toggleConversationMode();"
+              data-on-click="h24"
               title="Modo Conversa Contínua (Ouve novamente após o Jarvis terminar de falar)"
               class="h-10 px-2.5 rounded-xl bg-slate-950/70 hover:bg-sky-500/20 border border-sky-400/20 text-[10px] font-semibold text-sky-300/80 flex items-center gap-1 shrink-0 transition cursor-pointer"
             >
@@ -594,7 +594,7 @@
             <!-- Send Button -->
             <button
               type="submit"
-              onclick="unlockMobileAudio()"
+              data-on-click="h25"
               title="Enviar comando (Jarvis responde em voz e texto)"
               class="px-3.5 h-10 rounded-xl bg-sky-500 hover:bg-sky-400 active:scale-95 text-slate-950 font-semibold text-xs flex items-center gap-1.5 shrink-0 transition cursor-pointer shadow-[0_0_18px_rgba(14,165,233,0.45)]"
             >
@@ -609,7 +609,7 @@
           <div id="micPermissionBanner" class="hidden mt-2 px-3.5 py-2.5 rounded-xl bg-sky-950/90 border border-sky-400/30 text-[11px] text-sky-200 space-y-2">
             <div class="flex items-start justify-between gap-2">
               <div id="micPermissionMsg" class="leading-relaxed">Permissão de microfone necessária para voz ao vivo.</div>
-              <button onclick="requestMicPermissionExplicit()" class="px-2.5 py-1 rounded-lg bg-sky-500/25 hover:bg-sky-500/40 text-sky-100 font-medium shrink-0 cursor-pointer">
+              <button data-on-click="h26" class="px-2.5 py-1 rounded-lg bg-sky-500/25 hover:bg-sky-500/40 text-sky-100 font-medium shrink-0 cursor-pointer">
                 Testar Mic
               </button>
             </div>
@@ -625,8 +625,8 @@
         <div class="branch-wrapper perspective-[1100px]">
           <section
             id="card-projects"
-            onmousemove="handleTilt(event, this)"
-            onmouseleave="resetTilt(this)"
+            data-on-mousemove="h6"
+            data-on-mouseleave="h7"
             class="glass-branch float-3 rounded-3xl p-5 flex flex-col justify-between"
           >
             <div class="flex items-start justify-between gap-2 mb-3">
@@ -638,7 +638,7 @@
                 <p class="text-xs text-sky-200/60 mt-0.5">Projetos &amp; desenvolvimento</p>
               </div>
               <button
-                onclick="openBranchModal('projects')"
+                data-on-click="h27"
                 class="px-2.5 py-1 rounded-xl bg-sky-500/10 hover:bg-sky-500/25 border border-sky-400/20 text-[11px] font-medium text-sky-300 transition cursor-pointer"
               >
                 Abrir
@@ -653,8 +653,8 @@
         <div class="branch-wrapper perspective-[1100px]">
           <section
             id="card-academic"
-            onmousemove="handleTilt(event, this)"
-            onmouseleave="resetTilt(this)"
+            data-on-mousemove="h6"
+            data-on-mouseleave="h7"
             class="glass-branch float-4 rounded-3xl p-5 flex flex-col justify-between"
           >
             <div class="flex items-start justify-between gap-2 mb-3">
@@ -666,7 +666,7 @@
                 <p class="text-xs text-sky-200/60 mt-0.5">Construção Civil • Frequências &amp; Entregas</p>
               </div>
               <button
-                onclick="openBranchModal('academic')"
+                data-on-click="h28"
                 class="px-2.5 py-1 rounded-xl bg-sky-500/10 hover:bg-sky-500/25 border border-sky-400/20 text-[11px] font-medium text-sky-300 transition cursor-pointer"
               >
                 Calendário
@@ -708,7 +708,7 @@
           <h3 id="branchModalTitle" class="text-base font-semibold text-sky-50">Módulo Operacional</h3>
           <p id="branchModalSubtitle" class="text-xs text-sky-300/60 mt-0.5">Gestão detalhada</p>
         </div>
-        <button onclick="closeBranchModal()" class="p-2 rounded-xl bg-sky-500/10 hover:bg-sky-500/25 text-sky-200 transition cursor-pointer">
+        <button data-on-click="h29" class="p-2 rounded-xl bg-sky-500/10 hover:bg-sky-500/25 text-sky-200 transition cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -730,7 +730,7 @@
           <h3 class="text-base font-semibold text-sky-50">Configuração do Núcleo Jarvis</h3>
           <p class="text-xs text-sky-300/60 mt-0.5">Conexão Gemini API, Voz Britânica / PT-BR &amp; Dados</p>
         </div>
-        <button onclick="closeSettingsModal()" class="p-2 rounded-xl bg-sky-500/10 hover:bg-sky-500/25 text-sky-200 transition cursor-pointer">
+        <button data-on-click="h30" class="p-2 rounded-xl bg-sky-500/10 hover:bg-sky-500/25 text-sky-200 transition cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -755,7 +755,7 @@
               class="flex-1 bg-slate-900 border border-sky-400/25 focus:border-sky-400 rounded-xl px-3 py-2 text-xs text-sky-50 outline-none"
             />
             <button
-              onclick="saveApiKey()"
+              data-on-click="h31"
               class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs transition cursor-pointer"
             >
               Guardar
@@ -768,21 +768,21 @@
         <div class="p-4 rounded-2xl bg-slate-950/70 border border-sky-400/20 space-y-3">
           <div class="font-semibold text-sky-100">Calibração de Voz &amp; Idioma</div>
           <label class="block text-[11px] text-sky-300/70">Voz em inglês
-            <select id="voiceSelectEn" onchange="chooseVoice('en-GB', this.value)" class="mt-1 w-full bg-slate-900 border border-sky-400/25 rounded-xl px-2.5 py-2 text-xs text-sky-50 outline-none"></select>
+            <select id="voiceSelectEn" data-on-change="h32" class="mt-1 w-full bg-slate-900 border border-sky-400/25 rounded-xl px-2.5 py-2 text-xs text-sky-50 outline-none"></select>
           </label>
           <label class="block text-[11px] text-sky-300/70">Voz em português
-            <select id="voiceSelectPt" onchange="chooseVoice('pt-BR', this.value)" class="mt-1 w-full bg-slate-900 border border-sky-400/25 rounded-xl px-2.5 py-2 text-xs text-sky-50 outline-none"></select>
+            <select id="voiceSelectPt" data-on-change="h33" class="mt-1 w-full bg-slate-900 border border-sky-400/25 rounded-xl px-2.5 py-2 text-xs text-sky-50 outline-none"></select>
           </label>
           <div class="grid grid-cols-2 gap-2.5">
             <button
-              onclick="setLanguage('en-GB'); testJarvisVoice();"
+              data-on-click="h34"
               class="p-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-left transition cursor-pointer"
             >
               <div class="font-semibold text-xs text-sky-100">English (British Jarvis)</div>
               <div class="text-[10px] text-sky-300/65 mt-0.5">Sotaque britânico clássico • Testar</div>
             </button>
             <button
-              onclick="setLanguage('pt-BR'); testJarvisVoice();"
+              data-on-click="h35"
               class="p-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-left transition cursor-pointer"
             >
               <div class="font-semibold text-xs text-sky-100">Português (Brasil)</div>
@@ -790,7 +790,7 @@
             </button>
           </div>
           <button
-            onclick="requestMicPermissionExplicit()"
+            data-on-click="h26"
             class="w-full py-2 rounded-xl bg-slate-900 hover:bg-sky-500/20 border border-sky-400/20 text-xs text-sky-200 font-medium transition cursor-pointer"
           >
             Verificar / Ativar Permissão de Microfone
@@ -802,19 +802,19 @@
           <label for="calClientIdInput" class="font-semibold text-sky-100 block">Google Calendar (Client ID)</label>
           <div class="flex gap-2">
             <input id="calClientIdInput" type="text" autocomplete="off" placeholder="....apps.googleusercontent.com" class="flex-1 min-w-0 bg-slate-900 border border-sky-400/25 rounded-xl px-3 py-2 text-xs text-sky-50 outline-none" />
-            <button onclick="saveCalClientId()" class="px-4 py-2 rounded-xl bg-sky-500 text-slate-950 font-semibold text-xs cursor-pointer">Guardar</button>
+            <button data-on-click="h36" class="px-4 py-2 rounded-xl bg-sky-500 text-slate-950 font-semibold text-xs cursor-pointer">Guardar</button>
           </div>
-          <button onclick="connectCalendar()" class="w-full py-2 rounded-xl bg-slate-900 border border-sky-400/20 text-xs text-sky-200 cursor-pointer">Ligar Google</button>
+          <button data-on-click="h15" class="w-full py-2 rounded-xl bg-slate-900 border border-sky-400/20 text-xs text-sky-200 cursor-pointer">Ligar Google</button>
         </div>
 
         <!-- Sincronização -->
         <div class="p-4 rounded-2xl bg-slate-950/70 border border-sky-400/20 space-y-2.5">
           <div class="font-semibold text-sky-100">Sincronização (Google Drive, cifrada)</div>
           <div id="syncStatus" class="text-[11px] text-sky-300/75"></div>
-          <button onclick="syncNow(true)" class="w-full py-2 rounded-xl bg-sky-500 text-slate-950 font-semibold text-xs cursor-pointer">Sincronizar agora</button>
+          <button data-on-click="h37" class="w-full py-2 rounded-xl bg-sky-500 text-slate-950 font-semibold text-xs cursor-pointer">Sincronizar agora</button>
           <div class="grid grid-cols-2 gap-2">
-            <button onclick="restorePrevious()" class="py-2 rounded-xl bg-slate-900 border border-sky-400/20 text-xs text-sky-200 cursor-pointer">Repor versão anterior</button>
-            <button onclick="deleteRemoteCopy()" class="py-2 rounded-xl bg-slate-900 border border-sky-400/20 text-xs text-sky-200 cursor-pointer">Apagar cópia no Google</button>
+            <button data-on-click="h38" class="py-2 rounded-xl bg-slate-900 border border-sky-400/20 text-xs text-sky-200 cursor-pointer">Repor versão anterior</button>
+            <button data-on-click="h39" class="py-2 rounded-xl bg-slate-900 border border-sky-400/20 text-xs text-sky-200 cursor-pointer">Apagar cópia no Google</button>
           </div>
         </div>
 
@@ -822,22 +822,22 @@
         <div class="p-4 rounded-2xl bg-slate-950/70 border border-sky-400/20 space-y-2.5">
           <div class="font-semibold text-sky-100">Bloqueio e arranque (neste aparelho)</div>
           <label class="block text-[11px] text-sky-300/75" for="lockSelect">Bloquear sozinho após inactividade</label>
-          <select id="lockSelect" onchange="savePrefs()" class="w-full bg-slate-900 border border-sky-400/25 rounded-xl px-3 py-2 text-xs text-sky-50 outline-none">
+          <select id="lockSelect" data-on-change="h40" class="w-full bg-slate-900 border border-sky-400/25 rounded-xl px-3 py-2 text-xs text-sky-50 outline-none">
             <option value="10">10 minutos</option>
             <option value="30">30 minutos</option>
             <option value="60">1 hora</option>
           </select>
           <label class="block text-[11px] text-sky-300/75" for="introSelect">Animação de arranque</label>
-          <select id="introSelect" onchange="savePrefs()" class="w-full bg-slate-900 border border-sky-400/25 rounded-xl px-3 py-2 text-xs text-sky-50 outline-none">
+          <select id="introSelect" data-on-change="h40" class="w-full bg-slate-900 border border-sky-400/25 rounded-xl px-3 py-2 text-xs text-sky-50 outline-none">
             <option value="auto">Automática: 1.ª vez do dia ou após 4h fora</option>
             <option value="always">Sempre que entrar</option>
             <option value="never">Nunca</option>
           </select>
-          <button type="button" onclick="restartJarvis()" class="w-full py-2 rounded-xl bg-sky-500 text-slate-950 font-semibold text-xs cursor-pointer">Reiniciar J.A.R.V.I.S</button>
+          <button type="button" data-on-click="h41" class="w-full py-2 rounded-xl bg-sky-500 text-slate-950 font-semibold text-xs cursor-pointer">Reiniciar J.A.R.V.I.S</button>
         </div>
 
         <!-- Frase-passe -->
-        <form id="passForm" onsubmit="changePassphrase(event)" class="p-4 rounded-2xl bg-slate-950/70 border border-sky-400/20 space-y-2">
+        <form id="passForm" data-on-submit="h42" class="p-4 rounded-2xl bg-slate-950/70 border border-sky-400/20 space-y-2">
           <div class="font-semibold text-sky-100">Mudar frase-passe</div>
           <input id="passCurrent" type="password" autocomplete="current-password" placeholder="Frase actual" required class="w-full bg-slate-900 border border-sky-400/25 rounded-xl px-3 py-2 text-xs text-sky-50 outline-none" />
           <input id="passNew" type="password" autocomplete="new-password" placeholder="Frase nova (mín. 12 caracteres)" required class="w-full bg-slate-900 border border-sky-400/25 rounded-xl px-3 py-2 text-xs text-sky-50 outline-none" />
@@ -850,14 +850,14 @@
         <div class="p-4 rounded-2xl bg-slate-950/70 border border-sky-400/20 space-y-2.5">
           <label for="profileInput" class="font-semibold text-sky-100 block">O meu perfil</label>
           <textarea id="profileInput" rows="5" placeholder="Quem sou, negócios, estudos, prioridades..." class="w-full bg-slate-900 border border-sky-400/25 rounded-xl px-3 py-2 text-xs text-sky-50 outline-none"></textarea>
-          <button onclick="saveProfile()" class="px-4 py-2 rounded-xl bg-sky-500 text-slate-950 font-semibold text-xs cursor-pointer">Guardar perfil</button>
+          <button data-on-click="h43" class="px-4 py-2 rounded-xl bg-sky-500 text-slate-950 font-semibold text-xs cursor-pointer">Guardar perfil</button>
           <div class="font-semibold text-sky-100 pt-2">Memória</div>
           <div id="memoryList" class="space-y-1.5"></div>
           <div class="grid grid-cols-2 gap-2 pt-2">
-            <button onclick="exportBackup()" class="py-2 rounded-xl bg-slate-900 border border-sky-400/20 text-xs text-sky-200 cursor-pointer">Exportar cópia</button>
-            <button onclick="document.getElementById('importFile').click()" class="py-2 rounded-xl bg-slate-900 border border-sky-400/20 text-xs text-sky-200 cursor-pointer">Importar cópia</button>
+            <button data-on-click="h44" class="py-2 rounded-xl bg-slate-900 border border-sky-400/20 text-xs text-sky-200 cursor-pointer">Exportar cópia</button>
+            <button data-on-click="h45" class="py-2 rounded-xl bg-slate-900 border border-sky-400/20 text-xs text-sky-200 cursor-pointer">Importar cópia</button>
           </div>
-          <input id="importFile" type="file" accept=".json" class="hidden" onchange="importBackup(this)" />
+          <input id="importFile" type="file" accept=".json" class="hidden" data-on-change="h46" />
         </div>
 
         <!-- Zero-Out Sample Data Section (For when ready to enter real numbers) -->
@@ -868,7 +868,7 @@
           </p>
           <div id="resetConfirmBox" class="pt-1">
             <button
-              onclick="showResetConfirmation()"
+              data-on-click="h47"
               class="w-full py-2 rounded-xl bg-sky-950 hover:bg-sky-900/70 border border-sky-400/30 text-xs font-medium text-sky-200 transition cursor-pointer"
             >
               Zerar Dados (Começar do Zero)
@@ -886,11 +886,11 @@
     <div id="recapCaption"></div>
     <div id="recapAgenda" class="hidden"></div>
     <div class="recap-controls">
-      <button type="button" onclick="stepRecap(-1)" aria-label="Anterior">‹</button>
-      <button type="button" id="recapPauseBtn" onclick="toggleRecapPause()" aria-label="Pausar">❚❚</button>
-      <button type="button" onclick="stepRecap(1)" aria-label="Seguinte">›</button>
-      <button type="button" id="recapVoiceBtn" class="hidden" onclick="recapUseVoice()">🔊 Voz</button>
-      <button type="button" onclick="stopRecap()">Parar</button>
+      <button type="button" data-on-click="h48" aria-label="Anterior">‹</button>
+      <button type="button" id="recapPauseBtn" data-on-click="h49" aria-label="Pausar">❚❚</button>
+      <button type="button" data-on-click="h50" aria-label="Seguinte">›</button>
+      <button type="button" id="recapVoiceBtn" class="hidden" data-on-click="h51">🔊 Voz</button>
+      <button type="button" data-on-click="h52">Parar</button>
     </div>
   </div>
 
@@ -898,14 +898,14 @@
     <div class="w-full max-w-lg rounded-3xl bg-[#061024] border border-sky-400/30 p-4 space-y-3 overflow-y-auto" style="max-height:90vh">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-semibold text-sky-50">Modo estudo</h3>
-        <button type="button" onclick="closeStudy()" class="px-2 py-1 text-sky-300 cursor-pointer">✕</button>
+        <button type="button" data-on-click="h53" class="px-2 py-1 text-sky-300 cursor-pointer">✕</button>
       </div>
       <div id="studySetup" class="space-y-2">
         <input id="studyTopic" type="text" maxlength="300" placeholder="Tema ou capítulo (opcional)" class="w-full bg-slate-900 border border-sky-400/25 rounded-xl px-3 py-2 text-xs text-sky-50 outline-none" />
         <select id="studyCount" class="w-full bg-slate-900 border border-sky-400/25 rounded-xl px-3 py-2 text-xs text-sky-50">
           <option value="5">5 perguntas</option><option value="10">10 perguntas</option><option value="15">15 perguntas</option>
         </select>
-        <button type="button" onclick="startQuiz()" class="study-btn study-primary">Começar</button>
+        <button type="button" data-on-click="h54" class="study-btn study-primary">Começar</button>
       </div>
       <p id="studyMsg" class="text-xs text-amber-300"></p>
       <div id="studyBody" class="space-y-2"></div>
@@ -916,13 +916,13 @@
     <div class="w-full max-w-lg rounded-3xl bg-[#061024] border border-sky-400/30 p-4 space-y-3">
       <div class="flex items-center justify-between gap-2">
         <div class="flex gap-2">
-          <button type="button" data-braintab="chat" onclick="showBrain('chat')" class="brain-tab">Conversa</button>
-          <button type="button" data-braintab="notes" onclick="showBrain('notes')" class="brain-tab">Notas</button>
+          <button type="button" data-braintab="chat" data-on-click="h17" class="brain-tab">Conversa</button>
+          <button type="button" data-braintab="notes" data-on-click="h55" class="brain-tab">Notas</button>
         </div>
-        <button type="button" onclick="showBrain(null)" class="px-2 py-1 text-sky-300 cursor-pointer">✕</button>
+        <button type="button" data-on-click="h56" class="px-2 py-1 text-sky-300 cursor-pointer">✕</button>
       </div>
       <div id="brainList" class="space-y-3 overflow-y-auto pr-1" style="max-height:65vh"></div>
-      <button type="button" id="clearLogBtn" onclick="clearLog()" class="text-[11px] text-sky-400/60 underline cursor-pointer">Apagar histórico</button>
+      <button type="button" id="clearLogBtn" data-on-click="h57" class="text-[11px] text-sky-400/60 underline cursor-pointer">Apagar histórico</button>
     </div>
   </div>
 
@@ -930,13 +930,13 @@
     <div class="w-full max-w-lg rounded-3xl bg-[#061024] border border-sky-400/30 p-5 space-y-3 max-h-[88vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-semibold text-sky-50">Documentos</h3>
-        <button onclick="showDocs(false)" class="px-2.5 py-1 rounded-xl bg-sky-500/10 text-sky-200 cursor-pointer">✕</button>
+        <button data-on-click="h58" class="px-2.5 py-1 rounded-xl bg-sky-500/10 text-sky-200 cursor-pointer">✕</button>
       </div>
       <p class="text-xs text-sky-200/60">PDF, imagens, TXT, MD ou CSV. Os documentos marcados são enviados ao Google Gemini em cada pedido (máx. 12 MB).</p>
-      <button onclick="document.getElementById('docInput').click()" class="w-full py-2 rounded-xl bg-sky-500 text-slate-950 font-semibold text-xs cursor-pointer">Carregar documento</button>
-      <input id="docInput" type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.md,.csv" class="hidden" onchange="addDocuments(this)" />
+      <button data-on-click="h59" class="w-full py-2 rounded-xl bg-sky-500 text-slate-950 font-semibold text-xs cursor-pointer">Carregar documento</button>
+      <input id="docInput" type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.md,.csv" class="hidden" data-on-change="h60" />
       <div id="docsList" class="space-y-2"></div>
-      <button type="button" onclick="openStudy()" class="w-full py-2 rounded-xl bg-sky-500/15 border border-sky-400/30 text-sky-100 font-semibold text-xs cursor-pointer">Estudar com os documentos marcados</button>
+      <button type="button" data-on-click="h61" class="w-full py-2 rounded-xl bg-sky-500/15 border border-sky-400/30 text-sky-100 font-semibold text-xs cursor-pointer">Estudar com os documentos marcados</button>
     </div>
   </div>
 
@@ -1210,9 +1210,13 @@
       const today = dayKey();
       for (const key of ['tasks', 'projects', 'academic', 'archive']) {
         state[key] = (Array.isArray(state[key]) ? state[key] : []).filter(x => x && typeof x === 'object');
-        state[key].forEach(x => { x.id = String(x.id || newId('x')).replace(/[^\w-]/g, ''); });
+        state[key].forEach(x => { x.id = String(x.id || '').replace(/[^\w-]/g, '') || newId('x'); });
       }
       state.ecommerce = { ...EMPTY_STATE.ecommerce, ...state.ecommerce };
+      for (const field of ['revenue', 'expenses', 'pendingLeads']) {
+        const n = Number(state.ecommerce[field]);
+        state.ecommerce[field] = Number.isFinite(n) ? n : 0;
+      }
       state.projects.forEach(p => { p.progress = Math.min(100, Math.max(0, Number(p.progress) || 0)); });
       const domains = { 'E-Commerce': 'B&Co.', 'Projetos': 'Grupo B' };
       state.tasks = state.tasks.filter(t => {
@@ -1260,9 +1264,13 @@
         return false;
       }
     }
+    // Só letras, números, _ e -: é o que um ID pode ter dentro de um atributo
+    function cleanId(id) {
+      return String(id ?? '').replace(/[^\w-]/g, '') || newId('x');
+    }
     function getMemories() {
       const list = loadJSON('jarvis_memory', []);
-      return Array.isArray(list) ? list : [];
+      return Array.isArray(list) ? list.filter(m => m && typeof m === 'object').map(m => ({ ...m, id: cleanId(m.id) })) : [];
     }
     function getProfile() {
       return secure.getItem('jarvis_profile') || '';
@@ -1273,7 +1281,7 @@
       document.getElementById('memoryList').innerHTML = getMemories().map(m => `
         <div class="flex items-start justify-between gap-2 p-2 rounded-xl bg-slate-900 border border-sky-400/15">
           <span class="text-xs text-sky-50 break-words min-w-0">${escapeHtml(m.text)}</span>
-          <button onclick="deleteMemory('${escapeHtml(m.id)}')" class="text-sky-400/60 text-xs px-1 cursor-pointer">✕</button>
+          <button data-on-click="h62" data-id="${escapeHtml(m.id)}" class="text-sky-400/60 text-xs px-1 cursor-pointer">✕</button>
         </div>`).join('') || '<p class="text-xs text-sky-300/50">Sem memórias. Diga: "Lembra-te que..."</p>';
     }
     function saveProfile() {
@@ -3037,7 +3045,7 @@ INSTRUÇÕES DE AÇÃO:
     function readStore(raw) {
       try {
         const s = JSON.parse(raw);
-        if (s && Array.isArray(s.items)) return { cleared: s.cleared || 0, items: s.items };
+        if (s && Array.isArray(s.items)) return { cleared: s.cleared || 0, items: s.items.filter(i => i && typeof i === 'object').map(i => ({ ...i, id: cleanId(i.id) })) };
       } catch (e) { /* vazio */ }
       return { cleared: 0, items: [] };
     }
@@ -3196,7 +3204,12 @@ MEMÓRIA E ENTREGAS:
         const el = document.createElement(href ? 'a' : 'button');
         el.textContent = name;
         el.className = 'receipt-btn';
-        if (href) { el.href = href; el.target = '_blank'; el.rel = 'noopener noreferrer'; }
+        if (href) {
+          let url = null;
+          try { url = new URL(href); } catch (e) { /* inválido */ }
+          if (!url || url.protocol !== 'https:' || !/(^|\.)google\.com$/.test(url.hostname)) continue; // só ligações https da Google
+          el.href = url.href; el.target = '_blank'; el.rel = 'noopener noreferrer';
+        }
         else { el.type = 'button'; el.onclick = run; }
         row.appendChild(el);
       }
@@ -3280,14 +3293,14 @@ MEMÓRIA E ENTREGAS:
       }
       list.innerHTML = getNotes().reverse().map(n => `
         <div class="p-2.5 rounded-xl bg-slate-950/70 border border-sky-400/15 space-y-2">
-          <button type="button" onclick="openNoteId = openNoteId === '${escapeHtml(n.id)}' ? null : '${escapeHtml(n.id)}'; renderBrain()" class="w-full text-left cursor-pointer">
+          <button type="button" data-on-click="h63" data-id="${escapeHtml(n.id)}" class="w-full text-left cursor-pointer">
             <span class="block text-xs font-semibold text-sky-50 break-words">${escapeHtml(n.title)}</span>
             <span class="block text-[10px] text-sky-400/70">${escapeHtml(stamp(n.t))}</span>
           </button>
           ${openNoteId === n.id ? `<div class="brain-text text-xs text-sky-100">${escapeHtml(n.content)}</div>
           <div class="flex gap-2">
-            <button type="button" onclick="copyNote('${escapeHtml(n.id)}')" class="flex-1 py-2 rounded-xl bg-sky-500 text-slate-950 font-semibold text-xs cursor-pointer">Copiar</button>
-            <button type="button" onclick="runBrainTool('delete_note', { id: '${escapeHtml(n.id)}' })" class="px-3 py-2 rounded-xl bg-slate-900 border border-sky-400/20 text-xs text-sky-200 cursor-pointer">Apagar</button>
+            <button type="button" data-on-click="h64" data-id="${escapeHtml(n.id)}" class="flex-1 py-2 rounded-xl bg-sky-500 text-slate-950 font-semibold text-xs cursor-pointer">Copiar</button>
+            <button type="button" data-on-click="h65" data-id="${escapeHtml(n.id)}" class="px-3 py-2 rounded-xl bg-slate-900 border border-sky-400/20 text-xs text-sky-200 cursor-pointer">Apagar</button>
           </div>` : ''}
         </div>`).join('') || '<p class="text-xs text-sky-300/50 text-center py-3">Sem notas. Peça um resumo ou um prompt.</p>';
     }
@@ -4373,12 +4386,12 @@ ${task ? `- Assunto a acompanhar agora: ${JSON.stringify({ title: task.title, du
       document.getElementById('docsList').innerHTML = docs.map(d => `
         <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950/70 border border-sky-400/15">
           <label class="flex items-center gap-2.5 min-w-0 cursor-pointer">
-            <input type="checkbox" ${d.active ? 'checked' : ''} onchange="toggleDoc('${d.id}', this.checked)" class="accent-sky-400 w-4 h-4 shrink-0" />
+            <input type="checkbox" ${d.active ? 'checked' : ''} data-on-change="h66" data-id="${escapeHtml(d.id)}" class="accent-sky-400 w-4 h-4 shrink-0" />
             <span class="text-xs text-sky-50 truncate">${escapeHtml(d.name)}</span>
           </label>
           <div class="flex items-center gap-2 shrink-0">
             <span class="text-[10px] text-sky-300/60">${(d.size / 1048576).toFixed(1)} MB</span>
-            <button onclick="removeDoc('${d.id}')" class="text-sky-400/60 text-xs px-1 cursor-pointer">✕</button>
+            <button data-on-click="h67" data-id="${escapeHtml(d.id)}" class="text-sky-400/60 text-xs px-1 cursor-pointer">✕</button>
           </div>
         </div>`).join('') || '<p class="text-xs text-sky-300/50 text-center py-3">Nenhum documento.</p>';
     }
@@ -4777,8 +4790,8 @@ ${task ? `- Assunto a acompanhar agora: ${JSON.stringify({ title: task.title, du
 
       container.innerHTML = sortedTasks().slice(0, recap ? undefined : 5).map(task => `
         <div
-          data-item="${task.id}"
-          onclick="toggleTaskDone('${task.id}')"
+          data-item="${escapeHtml(task.id)}"
+          data-on-click="h68" data-id="${escapeHtml(task.id)}"
           class="group flex items-center justify-between gap-2.5 px-3 py-2 rounded-2xl cursor-pointer transition border ${task.carriedFrom && !task.done ? 'bg-amber-950/60 border-amber-400/60 shadow-[0_0_14px_rgba(251,191,36,0.25)]' : 'bg-slate-950/50 hover:bg-sky-950/50 border-sky-400/10 hover:border-sky-400/30'}"
         >
           <div class="flex items-center gap-2.5 min-w-0">
@@ -4811,7 +4824,7 @@ ${task ? `- Assunto a acompanhar agora: ${JSON.stringify({ title: task.title, du
       }
 
       container.innerHTML = appState.projects.slice(0, recap ? undefined : 3).map(proj => `
-        <div data-item="${proj.id}" class="p-3 rounded-2xl bg-slate-950/50 border border-sky-400/10 space-y-1.5">
+        <div data-item="${escapeHtml(proj.id)}" class="p-3 rounded-2xl bg-slate-950/50 border border-sky-400/10 space-y-1.5">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-medium text-sky-50 truncate">${escapeHtml(proj.name)}</span>
             <span class="text-[10px] font-mono text-sky-300 shrink-0">${proj.progress}%</span>
@@ -4835,7 +4848,7 @@ ${task ? `- Assunto a acompanhar agora: ${JSON.stringify({ title: task.title, du
       }
 
       container.innerHTML = sortedAcademic().slice(0, recap ? undefined : 3).map(item => `
-        <div data-item="${item.id}" class="flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-2xl bg-slate-950/50 border border-sky-400/10">
+        <div data-item="${escapeHtml(item.id)}" class="flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-2xl bg-slate-950/50 border border-sky-400/10">
           <div class="min-w-0">
             <div class="text-xs font-medium text-sky-50 truncate">${escapeHtml(item.subject)}</div>
             <div class="text-[11px] text-sky-300/60 truncate">${escapeHtml(item.task)}</div>
@@ -4903,7 +4916,7 @@ ${task ? `- Assunto a acompanhar agora: ${JSON.stringify({ title: task.title, du
         titleEl.textContent = 'Execução & Foco Diário';
         subEl.textContent = 'Prioridades entre B&Co., Grupo B e Faculdade';
         bodyEl.innerHTML = `
-          <form onsubmit="modalAddTask(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <form data-on-submit="h69" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
             <input id="mTaskTitle" required placeholder="O que precisa ser executado..." class="sm:col-span-5 bg-slate-950 border border-sky-400/25 rounded-xl px-3 py-2 text-xs text-sky-50 outline-none" />
             <select id="mTaskDomain" class="sm:col-span-3 bg-slate-950 border border-sky-400/25 rounded-xl px-2.5 py-2 text-xs text-sky-200 outline-none">
               <option value="B&amp;Co.">B&amp;Co.</option>
@@ -4916,14 +4929,14 @@ ${task ? `- Assunto a acompanhar agora: ${JSON.stringify({ title: task.title, du
           <div class="space-y-2 pt-2">
             ${sortedTasks().map(t => `
               <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-950/70 border border-sky-400/15">
-                <div onclick="toggleTaskDone('${t.id}'); openBranchModal('tasks');" class="flex items-center gap-3 cursor-pointer flex-1 min-w-0">
+                <div data-on-click="h70" data-id="${escapeHtml(t.id)}" class="flex items-center gap-3 cursor-pointer flex-1 min-w-0">
                   <input type="checkbox" ${t.done ? 'checked' : ''} class="accent-sky-400 w-4 h-4 cursor-pointer" />
                   <span class="text-xs ${t.done ? 'line-through text-sky-300/40' : 'text-sky-50'} truncate">${escapeHtml(t.title)}</span>
                   <span class="text-[10px] shrink-0 ${t.carriedFrom && !t.done ? 'text-amber-300 font-semibold' : 'text-sky-300/60'}">${t.carriedFrom && !t.done ? 'Atrasada · ' + shortDate(t.carriedFrom) : shortDate(t.due)}</span>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
                   <span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300">${escapeHtml(t.domain)}</span>
-                  <button onclick="deleteTask('${t.id}')" class="text-sky-400/50 hover:text-sky-200 text-xs px-1.5 cursor-pointer">✕</button>
+                  <button data-on-click="h71" data-id="${escapeHtml(t.id)}" class="text-sky-400/50 hover:text-sky-200 text-xs px-1.5 cursor-pointer">✕</button>
                 </div>
               </div>
             `).join('') || '<p class="text-xs text-sky-300/50 text-center py-4">Nenhuma tarefa registada.</p>'}
@@ -4933,7 +4946,7 @@ ${task ? `- Assunto a acompanhar agora: ${JSON.stringify({ title: task.title, du
         titleEl.textContent = 'B&Co. · Fluxo de Caixa';
         subEl.textContent = 'Controle rápido de liquidez, despesas e prospects de anúncios';
         bodyEl.innerHTML = `
-          <form onsubmit="modalSaveEcommerce(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <form data-on-submit="h72" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="text-[11px] text-sky-300/70 block mb-1">Receita Total (MT)</label>
               <input id="mEcomRev" type="number" step="any" value="${appState.ecommerce.revenue}" class="w-full bg-slate-950 border border-sky-400/25 rounded-xl px-3 py-2 text-xs text-sky-50 outline-none" />
@@ -4959,7 +4972,7 @@ ${task ? `- Assunto a acompanhar agora: ${JSON.stringify({ title: task.title, du
         titleEl.textContent = 'Grupo B · Projetos';
         subEl.textContent = 'Estudos de viabilidade e projetos geradores de receita';
         bodyEl.innerHTML = `
-          <form onsubmit="modalAddProject(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <form data-on-submit="h73" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
             <input id="mProjName" required placeholder="Nome do projeto comercial..." class="sm:col-span-5 bg-slate-950 border border-sky-400/25 rounded-xl px-3 py-2 text-xs text-sky-50 outline-none" />
             <input id="mProjStage" required placeholder="Fase actual" class="sm:col-span-4 bg-slate-950 border border-sky-400/25 rounded-xl px-3 py-2 text-xs text-sky-50 outline-none" />
             <input id="mProjProg" type="number" min="0" max="100" value="20" class="sm:col-span-1 bg-slate-950 border border-sky-400/25 rounded-xl px-2 py-2 text-xs text-sky-50 outline-none text-center" />
@@ -4974,9 +4987,9 @@ ${task ? `- Assunto a acompanhar agora: ${JSON.stringify({ title: task.title, du
                     <div class="text-[11px] text-sky-300/60">${escapeHtml(p.stage)}</div>
                   </div>
                   <div class="flex items-center gap-2">
-                    <input type="range" min="0" max="100" value="${p.progress}" onchange="updateProjectProgress('${p.id}', this.value)" class="w-24 accent-sky-400 cursor-pointer" />
+                    <input type="range" min="0" max="100" value="${p.progress}" data-on-change="h74" data-id="${escapeHtml(p.id)}" class="w-24 accent-sky-400 cursor-pointer" />
                     <span class="text-xs font-mono text-sky-300 w-9 text-right">${p.progress}%</span>
-                    <button onclick="deleteProject('${p.id}')" class="text-sky-400/50 hover:text-sky-200 text-xs px-1 cursor-pointer">✕</button>
+                    <button data-on-click="h75" data-id="${escapeHtml(p.id)}" class="text-sky-400/50 hover:text-sky-200 text-xs px-1 cursor-pointer">✕</button>
                   </div>
                 </div>
               </div>
@@ -4987,7 +5000,7 @@ ${task ? `- Assunto a acompanhar agora: ${JSON.stringify({ title: task.title, du
         titleEl.textContent = 'Faculdade & Provas Críticas';
         subEl.textContent = 'Controle de datas de exames e entregas para zero reprovações';
         bodyEl.innerHTML = `
-          <form onsubmit="modalAddAcademic(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <form data-on-submit="h76" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
             <input id="mAcadSub" required placeholder="Cadeira / Disciplina..." class="sm:col-span-4 bg-slate-950 border border-sky-400/25 rounded-xl px-3 py-2 text-xs text-sky-50 outline-none" />
             <input id="mAcadTask" required placeholder="Tipo (Frequência, Exame...)" class="sm:col-span-4 bg-slate-950 border border-sky-400/25 rounded-xl px-3 py-2 text-xs text-sky-50 outline-none" />
             <input id="mAcadDate" type="date" required class="[color-scheme:dark] min-w-0 sm:col-span-2 bg-slate-950 border border-sky-400/25 rounded-xl px-2.5 py-2 text-xs text-sky-50 outline-none" />
@@ -5002,7 +5015,7 @@ ${task ? `- Assunto a acompanhar agora: ${JSON.stringify({ title: task.title, du
                 </div>
                 <div class="flex items-center gap-2.5">
                   <span class="text-[11px] px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-200 border border-sky-400/25">${escapeHtml(academicLabel(a))}</span>
-                  <button onclick="deleteAcademic('${a.id}')" class="text-sky-400/50 hover:text-sky-200 text-xs px-1 cursor-pointer">✕</button>
+                  <button data-on-click="h77" data-id="${escapeHtml(a.id)}" class="text-sky-400/50 hover:text-sky-200 text-xs px-1 cursor-pointer">✕</button>
                 </div>
               </div>
             `).join('') || '<p class="text-xs text-sky-300/50 text-center py-4">Nenhuma prova agendada.</p>'}
@@ -5113,8 +5126,8 @@ ${task ? `- Assunto a acompanhar agora: ${JSON.stringify({ title: task.title, du
         <div class="p-3 rounded-xl bg-sky-950/90 border border-sky-400/40 space-y-2">
           <p class="text-xs text-sky-100">Confirmar limpeza de todos os dados de demonstração para começar com dados reais?</p>
           <div class="flex gap-2">
-            <button onclick="executeZeroOutData()" class="flex-1 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs cursor-pointer">Sim, Zerar Agora</button>
-            <button onclick="cancelZeroOut()" class="flex-1 py-1.5 rounded-lg bg-slate-900 border border-sky-400/20 text-sky-200 text-xs cursor-pointer">Cancelar</button>
+            <button data-on-click="h78" class="flex-1 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs cursor-pointer">Sim, Zerar Agora</button>
+            <button data-on-click="h79" class="flex-1 py-1.5 rounded-lg bg-slate-900 border border-sky-400/20 text-sky-200 text-xs cursor-pointer">Cancelar</button>
           </div>
         </div>
       `;
@@ -5122,7 +5135,7 @@ ${task ? `- Assunto a acompanhar agora: ${JSON.stringify({ title: task.title, du
 
     function cancelZeroOut() {
       document.getElementById('resetConfirmBox').innerHTML = `
-        <button onclick="showResetConfirmation()" class="w-full py-2 rounded-xl bg-sky-950 hover:bg-sky-900/70 border border-sky-400/30 text-xs font-medium text-sky-200 transition cursor-pointer">
+        <button data-on-click="h47" class="w-full py-2 rounded-xl bg-sky-950 hover:bg-sky-900/70 border border-sky-400/30 text-xs font-medium text-sky-200 transition cursor-pointer">
           Zerar Dados (Começar do Zero)
         </button>
       `;
@@ -5154,7 +5167,9 @@ ${task ? `- Assunto a acompanhar agora: ${JSON.stringify({ title: task.title, du
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/`/g, '&#96;');
     }
 
     let toastTimer = null;
@@ -5200,6 +5215,112 @@ ${task ? `- Assunto a acompanhar agora: ${JSON.stringify({ title: task.title, du
         document.getElementById('iconSpeakerOff').classList.remove('hidden');
       }
     }
+  
+
+    // ---------- EVENTOS: sem atributos on* no HTML (a CSP não permite scripts inline) ----------
+    // Cada elemento leva data-on-<evento>="nome"; o código está aqui. IDs vêm sempre de data-id, validados.
+    const UI = { click: {}, change: {}, submit: {}, mousemove: {}, mouseleave: {} };
+    function uiId(el) {
+      const id = el && el.getAttribute('data-id');
+      if (!/^[\w-]+$/.test(id || '')) throw new Error('ID inválido');
+      return id;
+    }
+    UI.submit.h1 = function (event) { submitLock(event); };
+    UI.click.h2 = function (event) { restoreFromGoogle(); };
+    UI.click.h3 = function (event) { eraseEverything(); };
+    UI.click.h4 = function (event) { unlockMobileAudio(); triggerDailyBriefing(); };
+    UI.click.h5 = function (event) { openSettingsModal(); };
+    UI.mousemove.h6 = function (event) { handleTilt(event, this); };
+    UI.mouseleave.h7 = function (event) { resetTilt(this); };
+    UI.click.h8 = function (event) { openBranchModal('tasks'); };
+    UI.submit.h9 = function (event) { quickAddTask(event); };
+    UI.click.h10 = function (event) { openBranchModal('ecommerce'); };
+    UI.click.h11 = function (event) { decrementLead(); };
+    UI.click.h12 = function (event) { unlockMobileAudio(); toggleMicrophone(); };
+    UI.click.h13 = function (event) { replayBlockedSpeech(); };
+    UI.click.h14 = function (event) { lockJarvis(); };
+    UI.click.h15 = function (event) { connectCalendar(); };
+    UI.click.h16 = function (event) { unlockMobileAudio(); startRecap(); };
+    UI.click.h17 = function (event) { showBrain('chat'); };
+    UI.click.h18 = function (event) { showDocs(true); };
+    UI.click.h19 = function (event) { unlockMobileAudio(); toggleLanguage(); };
+    UI.click.h20 = function (event) { unlockMobileAudio(); toggleVoiceOutput(); };
+    UI.click.h21 = function (event) { speakBriefing(); };
+    UI.click.h22 = function (event) { closeBriefing(); };
+    UI.submit.h23 = function (event) { unlockMobileAudio(); handleTextCommand(event); };
+    UI.click.h24 = function (event) { unlockMobileAudio(); toggleConversationMode(); };
+    UI.click.h25 = function (event) { unlockMobileAudio(); };
+    UI.click.h26 = function (event) { requestMicPermissionExplicit(); };
+    UI.click.h27 = function (event) { openBranchModal('projects'); };
+    UI.click.h28 = function (event) { openBranchModal('academic'); };
+    UI.click.h29 = function (event) { closeBranchModal(); };
+    UI.click.h30 = function (event) { closeSettingsModal(); };
+    UI.click.h31 = function (event) { saveApiKey(); };
+    UI.change.h32 = function (event) { chooseVoice('en-GB', this.value); };
+    UI.change.h33 = function (event) { chooseVoice('pt-BR', this.value); };
+    UI.click.h34 = function (event) { setLanguage('en-GB'); testJarvisVoice(); };
+    UI.click.h35 = function (event) { setLanguage('pt-BR'); testJarvisVoice(); };
+    UI.click.h36 = function (event) { saveCalClientId(); };
+    UI.click.h37 = function (event) { syncNow(true); };
+    UI.click.h38 = function (event) { restorePrevious(); };
+    UI.click.h39 = function (event) { deleteRemoteCopy(); };
+    UI.change.h40 = function (event) { savePrefs(); };
+    UI.click.h41 = function (event) { restartJarvis(); };
+    UI.submit.h42 = function (event) { changePassphrase(event); };
+    UI.click.h43 = function (event) { saveProfile(); };
+    UI.click.h44 = function (event) { exportBackup(); };
+    UI.click.h45 = function (event) { document.getElementById('importFile').click(); };
+    UI.change.h46 = function (event) { importBackup(this); };
+    UI.click.h47 = function (event) { showResetConfirmation(); };
+    UI.click.h48 = function (event) { stepRecap(-1); };
+    UI.click.h49 = function (event) { toggleRecapPause(); };
+    UI.click.h50 = function (event) { stepRecap(1); };
+    UI.click.h51 = function (event) { recapUseVoice(); };
+    UI.click.h52 = function (event) { stopRecap(); };
+    UI.click.h53 = function (event) { closeStudy(); };
+    UI.click.h54 = function (event) { startQuiz(); };
+    UI.click.h55 = function (event) { showBrain('notes'); };
+    UI.click.h56 = function (event) { showBrain(null); };
+    UI.click.h57 = function (event) { clearLog(); };
+    UI.click.h58 = function (event) { showDocs(false); };
+    UI.click.h59 = function (event) { document.getElementById('docInput').click(); };
+    UI.change.h60 = function (event) { addDocuments(this); };
+    UI.click.h61 = function (event) { openStudy(); };
+    UI.click.h62 = function (event) { deleteMemory(uiId(this)); };
+    UI.click.h63 = function (event) { openNoteId = openNoteId === uiId(this) ? null : uiId(this); renderBrain(); };
+    UI.click.h64 = function (event) { copyNote(uiId(this)); };
+    UI.click.h65 = function (event) { runBrainTool('delete_note', { id: uiId(this) }); };
+    UI.change.h66 = function (event) { toggleDoc(uiId(this), this.checked); };
+    UI.click.h67 = function (event) { removeDoc(uiId(this)); };
+    UI.click.h68 = function (event) { toggleTaskDone(uiId(this)); };
+    UI.submit.h69 = function (event) { modalAddTask(event); };
+    UI.click.h70 = function (event) { toggleTaskDone(uiId(this)); openBranchModal('tasks'); };
+    UI.click.h71 = function (event) { deleteTask(uiId(this)); };
+    UI.submit.h72 = function (event) { modalSaveEcommerce(event); };
+    UI.submit.h73 = function (event) { modalAddProject(event); };
+    UI.change.h74 = function (event) { updateProjectProgress(uiId(this), this.value); };
+    UI.click.h75 = function (event) { deleteProject(uiId(this)); };
+    UI.submit.h76 = function (event) { modalAddAcademic(event); };
+    UI.click.h77 = function (event) { deleteAcademic(uiId(this)); };
+    UI.click.h78 = function (event) { executeZeroOutData(); };
+    UI.click.h79 = function (event) { cancelZeroOut(); };
+    function dispatchUi(type, event) {
+      let el = event.target instanceof Element ? event.target : event.target?.parentElement;
+      for (; el && el !== document.documentElement; el = el.parentElement) {
+        const name = el.getAttribute('data-on-' + type);
+        if (name && UI[type][name]) {
+          try {
+            if (UI[type][name].call(el, event) === false) event.preventDefault();
+          } catch (e) {
+            console.warn('Acção falhou:', name, e && e.message);
+          }
+          if (event.cancelBubble) return; // stopPropagation()
+        }
+        if (type === 'mouseleave') return; // este evento não sobe
+      }
+    }
+    ['click', 'change', 'submit', 'mousemove'].forEach(type => document.addEventListener(type, event => dispatchUi(type, event)));
+    document.addEventListener('mouseleave', event => dispatchUi('mouseleave', event), true);
   </script>
 </body>
 </html>
